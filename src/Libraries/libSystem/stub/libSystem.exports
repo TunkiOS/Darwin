@@ -534,6 +534,8 @@ _task_set_special_port
 _mach_port_extract_right
 _mach_port_get_attributes
 _mach_port_get_context
+_mach_port_guard
+_mach_port_unguard
 _mach_port_get_set_status
 _mach_port_move_member
 _mach_port_request_notification
