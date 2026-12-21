@@ -58,13 +58,9 @@
 // What a debugger may call into to learn why the process aborted on API misuse
 #define XPC_DEBUGGER_EXCL XPC_EXPORT XPC_NOTHROW
 
-// Declares xpc_object_t and each derived handle type. Under Objective-C they are
-// protocol-qualified object pointers, in C they are all the same opaque pointer.
-#if OS_OBJECT_USE_OBJC
-#define XPC_DECL(name) OS_OBJECT_DECL_SUBCLASS(name, xpc_object)
-#else
+// Declares each derived handle type as another name for xpc_object_t, as macOS
+// does, so that Swift and Objective-C pass any XPC object where one is expected.
 #define XPC_DECL(name) typedef xpc_object_t name##_t
-#endif
 
 // The type of one of the static type descriptors such as _xpc_type_dictionary
 #define XPC_TYPE(type) const struct _xpc_type_s type
