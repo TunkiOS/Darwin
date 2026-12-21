@@ -88,3 +88,20 @@ done | awk '
   echo "  export *"
   echo "}"
 } > module.modulemap
+
+# XPC is a module of its own, as on macOS, over the public xpc/ headers; its map sits
+# beside them, as dispatch's does, where clang finds it for import XPC and for <xpc/xpc.h>
+if [ -f xpc/xpc.h ]; then
+  chmod u+w xpc
+  {
+    # xpc.h first: the others are only for it to include
+    echo "module XPC [system] {"
+    echo "  header \"xpc.h\""
+    for h in xpc/*.h; do
+      case $h in xpc/xpc.h|xpc/private.h|xpc/launchd.h|*_private.h) continue ;; esac
+      echo "  header \"${h#xpc/}\""
+    done
+    echo "  export *"
+    echo "}"
+  } > xpc/module.modulemap
+fi
