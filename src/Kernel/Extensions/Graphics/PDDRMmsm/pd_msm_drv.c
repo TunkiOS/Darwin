@@ -613,6 +613,7 @@ static int __init
 pd_msm_init(void)
 {
 	pd_msm_gcc8916_register();
+	pd_msm_gcc8917_register();
     pd_msm_gpucc8280_register();
 	return (platform_driver_register(&pd_msm_platform_driver));
 }
