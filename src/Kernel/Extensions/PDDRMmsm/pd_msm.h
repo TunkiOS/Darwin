@@ -114,6 +114,7 @@ struct pd_msm_info {
     u32         highest_bank_bit;
     u32         ubwc_swizzle;
     u32         macrotile_mode;
+    u32         a3xx_vbif_lim;  // a3xx: outstanding vbif reads and writes
 	const struct pd_msm_gpu_funcs *funcs;
 };
 
@@ -234,6 +235,9 @@ void pd_msm_sync_release(struct pd_msm_submit_sync *s);
 // the generations
 extern const struct pd_msm_gpu_funcs pd_msm_a3xx_funcs;
 extern const struct pd_msm_gpu_funcs pd_msm_a6xx_funcs;
+
+// pd_msm_chips.c: each chip's pd_msm_info, by the gpu node's compatible
+extern const struct of_device_id pd_msm_match[];
 
 // the iommus: pd_msm_smmu.c drives msm8916's qcom msm-iommu-v1
 extern const struct pd_msm_iommu pd_msm_iommu_v1;
