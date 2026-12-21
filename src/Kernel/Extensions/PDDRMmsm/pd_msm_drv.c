@@ -80,6 +80,8 @@ get_param(struct drm_device *drm, void *data, struct drm_file *file)
 	case MSM_PARAM_PP_PGTABLE:	p->value = 0; break;
 	case MSM_PARAM_FAULTS:		p->value = 0; break;
 	case MSM_PARAM_SUSPENDS:	p->value = 0; break;
+	case MSM_PARAM_TIMESTAMP:
+		return (pd_msm_gpu_timestamp(to_pd_msm(drm), &p->value));
 	default:
 		return (get_param_a6xx(info, p));
 	}
