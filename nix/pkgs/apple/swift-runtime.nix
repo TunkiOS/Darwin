@@ -2,6 +2,7 @@
 { stdenv
 , lib
 , fetchFromGitHub
+, fetchurl
 , cmake
 , ninja
 , python3
@@ -57,6 +58,12 @@ let
     sparseCheckout = [ "stdlib/public/Platform" ];
     hash = "sha256-wpMJ9jS/SYrYOyoEj/vIedDPF4urM4cG0TKBUqL3K9w=";
   };
+  # the XPC overlay, last carried by 5.2: the Swift names of the XPC constants
+  # that are C macros, over the _SwiftXPCOverlayShims in swift54
+  swiftXpcOverlay = fetchurl {
+    url = "https://raw.githubusercontent.com/swiftlang/swift/swift-5.2.5-RELEASE/stdlib/public/Darwin/XPC/XPC.swift";
+    hash = "sha256-VE1UopUWcep6JX3H//mQLCaoKUdBB9eba3fGVpaOGGQ=";
+  };
 
   # TunkiOS/frameworks' changes to the runtime sources: the prespecializations and _StringGuts accessors
   # the SDKs' Swift interface declares, and the fallback for a libdispatch without dispatch_async_swift_job
@@ -68,7 +75,7 @@ let
   # strong /usr/lib/swift dependencies of real apps that only need to exist for now
   placeholders = [
     "AVFoundation" "CoreAudio" "CoreImage" "CoreMIDI" "CoreMedia" "DataDetection"
-    "IOKit" "Metal" "OSLog" "QuartzCore" "XPC" "_Builtin_float" "_math"
+    "IOKit" "Metal" "OSLog" "QuartzCore" "_Builtin_float" "_math"
     "_signal" "_stdio" "_time" "simd" "sys_time" "unistd"
   ];
 in
@@ -228,6 +235,9 @@ stdenv.mkDerivation {
       -e 's/^extension CGFloat *:/@available(macOS 10.0, *) @_originallyDefinedIn(module: "CoreGraphics", macOS 14.0)\n&/' \
       $D/CoreGraphics/CGFloat.swift.gyb > $W/CGFloat.swift.gyb
     $B CoreFoundation "$D/CoreFoundation/CoreFoundation.swift $W/CGFloat.swift.gyb" -framework CoreFoundation
+    # libxpc has no _xpc_event_key_name, so XPC_EVENT_KEY_NAME stays out
+    sed -e '/XPC_EVENT_KEY_NAME/d' ${swiftXpcOverlay} > $W/XPC.swift
+    $B XPC "$W/XPC.swift"
 
     for m in ${lib.concatStringsSep " " placeholders}; do
       echo '// placeholder overlay, exports the force-load symbol only' > $W/$m.swift
