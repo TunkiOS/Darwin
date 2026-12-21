@@ -102,6 +102,8 @@ PY
 
     # the Swift sources of Crypto and its BoringSSL wrapper become one module, named CryptoKit.
     # Each source re-exports CryptoKit where there is one, which this module is, so that is turned off.
+    # Each imports FoundationEssentials where there is one, which macOS has not: CryptoKit imports
+    # Foundation instead, as it does there, which also brings in Darwin (memset_s and the like).
     # The wrapper's API stays inside the module (package), as Apple's CryptoKit has none of it; where
     # Crypto repeats the wrapper's helpers (random bytes, Data from a span) the wrapper's are kept, and
     # inlinable initializers are not inlined, as a library-evolution module cannot assign the fields of a resilient struct from one
@@ -134,7 +136,7 @@ for top in ('Crypto', 'CryptoBoringWrapper'):
             for i, line in enumerate(lines):
                 if line.strip() == 'import CryptoBoringWrapper':
                     continue
-                if line.strip() == '#if canImport(CryptoKit)':
+                if line.strip() in ('#if canImport(CryptoKit)', '#if canImport(FoundationEssentials)'):
                     line = '#if false'
                 line = re.sub(r'\bCrypto\.', 'CryptoKit.', line)
                 if top == 'CryptoBoringWrapper':
