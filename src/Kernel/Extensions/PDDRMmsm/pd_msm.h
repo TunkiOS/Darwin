@@ -116,6 +116,7 @@ struct pd_msm_info {
     u32         macrotile_mode;
     u32         a3xx_vbif_lim;  // a3xx: outstanding vbif reads and writes
 	const struct pd_msm_gpu_funcs *funcs;
+    const void  *gen;           // the generation's own per-chip description, NULL for its default
 };
 
 struct pd_msm_gpu {
