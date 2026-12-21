@@ -6,6 +6,7 @@
 # the x86_64 PureDarwin package set (nix/pd/scope.nix)
   pd
 , darwinCrossToolchain
+, arm64CrossToolchain
 , exoBuild
 , fastfetchNoGLArm64Build
 , vmprobeArm64Build
@@ -44,6 +45,7 @@
 , kernelArm64Sc8280xpBuild
 , kernelArm64Sc8280xpDebugBuild
 , kernelArm64Sdm670Build
+, kernelArm64Sc7180DebugBuild
 , kernelArm64X1e80100DebugBuild
 , kernelArm64Virt4kDebugBuild
 , compilerRtArmv6Build
@@ -904,6 +906,25 @@ let
         bootArgs = "debug=0x218 -nogzalloc_mode keepsyms=1 serial=0 hid-legacy-shim=1 msgbuf=1048576 boot-uuid=${lib.toUpper rootUUID} gopconsole=1 vm_compression_limit=65536 use_contiguous_hint=0";
       };
       kcArm64Sdm670Build = boardKc "sdm670" kernelArm64Sdm670Build { };
+      # the msm gpu driver in the collection, and, as for the sc8280xp, the drivers of other boards out of it
+      kcArm64Sc7180DebugBuild = boardKc "sc7180" kernelArm64Sc7180DebugBuild {
+        extraKexts = [
+          "${drmMsmArm64Build}/System/Library/Extensions/PDDRMDri.kext"
+          "${drmMsmArm64Build}/System/Library/Extensions/PDDRMmsm.kext"
+        ];
+        omitKexts = [
+          "PDTegraSDMMC" "PDTegraUSB" "PDTegraXUSB" "PDTegraDisplay"
+          "PDPowerVR" "PDSun60iDisplay" "PDSg2002SD" "PDSg2002Eth"
+          "IOVirtIOFamily" "IOVirtIOGPU" "IOVirtIOBlock" "IOVirtIONet"
+          "AppleUSBEHCI" "AppleUSBOHCI" "PDFBSDem"
+        ];
+      };
+      # the trogdor wormdingler board (lenovo duet 3): a ChromeOS kernel partition for its second kernel slot
+      chromebookSc7180 = pkgs.callPackage ./chromebook-sc7180.nix {
+        kc = kcArm64Sc7180DebugBuild;
+        inherit arm64CrossToolchain;
+        xnu-loader = xnu-loader.outPath;
+      };
       imageExtraPackages = lib.attrValues imageExtraPackageSet;
       # image-store-minimal plus Nix and a toolchain, a PD guest that builds natively
       builderPackageSet = {
@@ -2687,6 +2708,7 @@ EOF
       image-arm64-sc8280xp = imageArm64Sc8280xpBuild;
       bootimg-arm64-sdm670-sargo = bootimgArm64Sdm670 "sargo";
       bootimg-arm64-sdm670-bonito = bootimgArm64Sdm670 "bonito-tianma";
+      bootimg-arm64-sc7180-wormdingler = chromebookSc7180.kpart;
       kc-arm64-t8010 = kcArm64T8010ReleaseBuild;
       kc-arm64-virt4k-debug = kcArm64Virt4kDebugBuild;
       kc-arm64-sun50i = kcArm64Sun50iReleaseBuild;
@@ -2695,6 +2717,7 @@ EOF
       kc-arm64-sun50i-debug = kcArm64Sun50iDebugBuild;
       kc-arm64-sc8280xp = kcArm64Sc8280xpReleaseBuild;
       kc-arm64-sdm670 = kcArm64Sdm670Build;
+      kc-arm64-sc7180-debug = kcArm64Sc7180DebugBuild;
       kc-arm64-sc8280xp-debug = kcArm64Sc8280xpDebugBuild;
       kc-arm64-bcm2837 = kcArm64Bcm2837ReleaseBuild;
       kc-arm64-bcm2837-debug = kcArm64Bcm2837DebugBuild;
