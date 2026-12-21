@@ -253,6 +253,9 @@ void pd_msm_gcc8917_register(void);
 // pd_msm_gpucc8280.c: sc8280xp's gcc gpu clocks, gpucc and the cx gdsc
 void pd_msm_gpucc8280_register(void);
 void __iomem *pd_msm_gpucc8280_window(int which);
+// pd_msm_gpucc7180.c: sc7180's gcc gpu clocks, gpucc and the cx gdsc
+void pd_msm_gpucc7180_register(void);
+void __iomem *pd_msm_gpucc7180_window(int which);
 
 // pd_msm_gpu.c: flight staging from the pdmsmstage boot-arg, 0 runs everything
 int pd_msm_stage(void);
