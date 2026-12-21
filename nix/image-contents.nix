@@ -471,6 +471,8 @@ let
     tcl = pd.tcl;
     cocoa = pd.cocoa;
     app-frameworks = pd.appFrameworks;
+    # SpriteKit.framework, from TunkiOS/frameworks over swift-sprite
+    spritekit = pd.spritekit;
     javascriptcore = pd.javascriptcore;
     audiotoolbox = pd.audiotoolbox;
     # the General MIDI bank the DLS synth plays, about 148 MB
@@ -1303,7 +1305,7 @@ let
           pd.localeData pd.foundation pd.freetype2 pd.fontconfig pd.libpng pd.libjpeg pd.zlib
           pd.xvfbFonts pd.pdsurface pd.onyx2d pd.coregraphics pd.coretext
           pd.wayland pd.xkbcommonNox pd.xkeyboardConfig pd.xlibLocale pd.neuswc
-          pd.quartzcore pd.corevideo pd.applicationservices pd.windowserver pd.appkit pd.coredata pd.cocoa pd.appFrameworks pd.carbon pd.mpsNox
+          pd.quartzcore pd.corevideo pd.applicationservices pd.windowserver pd.appkit pd.coredata pd.cocoa pd.appFrameworks pd.spritekit pd.carbon pd.mpsNox
           pd.openglFrameworkNox mesaDefaultBuild pd.libdrmAmdgpu pd.libva pd.libelf pd.gluNox llvmCrossBuild pd.pdVirglShim
           pd.terminal pd.menubar pd.pddecor pd.loginwindow pd.libpdaccounts pd.fingerprintd pd.dock pd.finder pd."system-information" pd.calculator pd.settings pd."argon-session" psOnlyBuild diagToolsBuild pd.displaymode
           # the built-in utilities: text editor, activity, logs, image viewer, screenshot and disks
@@ -1689,7 +1691,7 @@ let
         extraPackages = lib.unique (strippedExtraPackages ++ [
           pd.openssh pd.freetype2 pd.fontconfig pd.libpng pd.libjpeg pd.zlib pd.onyx2d pd.pdsurface
           pd.coregraphics pd.coretext pd.quartzcore pd.corevideo pd.applicationservices pd.openglFrameworkNox
-          pd.mesaNox pd.gluNox llvmCrossBuild pd.pdVirglShim pd.wayland pd.appFrameworks pd.javascriptcore pd."frameworks-ff-tests"
+          pd.mesaNox pd.gluNox llvmCrossBuild pd.pdVirglShim pd.wayland pd.appFrameworks pd.spritekit pd.javascriptcore pd."frameworks-ff-tests"
           pd.fluidSoundfont
         ]);
         imageFileName = "puredarwin-frameworks-test.img";
