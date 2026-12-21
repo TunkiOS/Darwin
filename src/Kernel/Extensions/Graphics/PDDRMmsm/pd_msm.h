@@ -236,6 +236,9 @@ void pd_msm_sync_release(struct pd_msm_submit_sync *s);
 // the generations
 extern const struct pd_msm_gpu_funcs pd_msm_a3xx_funcs;
 extern const struct pd_msm_gpu_funcs pd_msm_a6xx_funcs;
+// pd_msm_a618.c: the a618's part of the a6xx code, pd_msm_info.gen for it
+struct a6xx_chip;
+extern const struct a6xx_chip a6xx_chip_a618;
 
 // pd_msm_chips.c: each chip's pd_msm_info, by the gpu node's compatible
 extern const struct of_device_id pd_msm_match[];
