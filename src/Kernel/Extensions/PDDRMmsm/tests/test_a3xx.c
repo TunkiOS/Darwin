@@ -6,8 +6,10 @@
 #include "../pd_msm_a3xx.c"
 #include "../pd_msm_chips.c"
 
-// the a6xx generation the a690's entry points at, not run here
+// the a6xx generation the a690's and a618's entries point at, not run here
 const struct pd_msm_gpu_funcs pd_msm_a6xx_funcs;
+struct a6xx_chip { int unused; };
+const struct a6xx_chip a6xx_chip_a618;
 
 // the match data of_device_get_match_data would return for a node whose compatible is compat
 static const struct pd_msm_info *
