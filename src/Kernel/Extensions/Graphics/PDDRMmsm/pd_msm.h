@@ -248,6 +248,8 @@ void __iomem *pd_msm_smmu500_window(void *priv, int which);
 
 // the soc clock and power providers: pd_msm_gcc8916.c
 void pd_msm_gcc8916_register(void);
+// pd_msm_gcc8917.c: msm8917's gcc, the adreno 308's clocks and the oxili gx gdsc
+void pd_msm_gcc8917_register(void);
 // pd_msm_gpucc8280.c: sc8280xp's gcc gpu clocks, gpucc and the cx gdsc
 void pd_msm_gpucc8280_register(void);
 void __iomem *pd_msm_gpucc8280_window(int which);
