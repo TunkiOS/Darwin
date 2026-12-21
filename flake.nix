@@ -854,8 +854,14 @@
               iig-tools = iig-tools;
             };
           };
+          # packages an external tree replaces, from ./tunki when a build adds one
+          tunkiOverrides =
+            if builtins.pathExists ./tunki/overrides.nix
+            then import ./tunki/overrides.nix { inherit lib pkgs; }
+            else { };
           pd.x86_64 = pdScope {
             inherit darwinCrossToolchain nativeLd;
+            overrides = tunkiOverrides;
             # the packages not yet in nix/pd/packages.nix, by their scope names
             bridge = {
               atspi2CoreNoxBuild = atspi2CoreNoxBuild;
