@@ -1809,6 +1809,7 @@ _mach_port_get_attributes
 _mach_port_get_context
 _mach_port_get_refs
 _mach_port_get_set_status
+_mach_port_guard
 _mach_port_insert_member
 _mach_port_insert_right
 _mach_port_mod_refs
@@ -1821,6 +1822,7 @@ _mach_port_set_context
 _mach_port_set_mscount
 _mach_port_space_info
 _mach_port_type
+_mach_port_unguard
 _mach_ports_lookup
 _mach_ports_register
 _mach_reply_port
