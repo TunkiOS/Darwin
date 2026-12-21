@@ -68,6 +68,31 @@ static const struct pd_msm_info a690_info = {
     .funcs = &pd_msm_a6xx_funcs,
 };
 
+// the a618 on sc7180 (lenovo duet 3, acer chromebook 513), what the reference driver reported
+// [a618 spec 1]: each file's buffers from 4 GB to 8 GB in its own table, the kernel's in the TTBR1
+// half as on the a690, with UCHE_TRAP_BASE at its top [a618 spec appendix A]
+static const struct pd_msm_info a618_info = {
+    .name = "adreno 618",
+    .model = "Qualcomm Adreno 618",
+    .gpu_id = 618,
+    .chip_id = 0x06010800ull,
+    .gmem_size = 0x80000,
+    .gmem_base = 0x100000,
+    .max_freq = 825000000,
+    .core_clk = NULL,               // the gmu sets the gpu clock through its dcvs registers
+    .va_start = 0x100000000ull,
+    .va_end = 0x200000000ull,
+    .kva_start = 0x0001000000000000ull,
+    .kva_end = 0x0001fffffffff000ull,
+    .dma_max = ~0ull,
+    .uche_trap_base = 0x0001fffffffff000ull,
+    .highest_bank_bit = 14,
+    .ubwc_swizzle = 6,
+    .macrotile_mode = 0,
+    .funcs = &pd_msm_a6xx_funcs,
+    .gen = &a6xx_chip_a618,
+};
+
 // the gpu node's first compatible, qcom,adreno-<core><major><minor>.<patch>, spells the chip id:
 // 306.32 is 0x03000620. qcom,adreno-308.0 is the marketing name, for trees written by it
 const struct of_device_id pd_msm_match[] = {
@@ -75,5 +100,6 @@ const struct of_device_id pd_msm_match[] = {
 	{ .compatible = "qcom,adreno-306.32", .data = &a308_info },
 	{ .compatible = "qcom,adreno-308.0", .data = &a308_info },
     { .compatible = "qcom,adreno-690.0", .data = &a690_info },
+    { .compatible = "qcom,adreno-618.0", .data = &a618_info },
 	{ }
 };
