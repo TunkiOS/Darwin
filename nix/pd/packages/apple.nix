@@ -370,6 +370,8 @@
     dispatchModulemap = ../../../src/Libraries/libSystem/libdispatch/dispatch/darwin/module.modulemap;
     cfModulemap = ../../../src/Frameworks/CoreFoundation/Base.subproj/module.modulemap;
     appleSdk = pkgs.appleSdk;
+    sqlite = self.sqlite;
+    libsqlite3Dylib = self.libsqlite3Dylib;
   };
   swiftFrameworks = callPackage ../../pkgs/apple/swift-frameworks.nix {
     # compiles and links against AppKit only, the real framework comes from the image at run time
