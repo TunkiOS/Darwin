@@ -20,17 +20,18 @@ let
     rev = "swift-6.4.4-RELEASE";
     hash = "sha256-lfgmY0h9E0gZnEprciLF2O+Nr6HUPFrWUpLiBbQtrMw=";
   };
-  # Apache-2.0. Built without SYSTEM_PACKAGE, so the module is System, the name the OS library has
+  # Apache-2.0. Built without SYSTEM_PACKAGE, so the module is System, the name the OS library has.
+  # The swift-system the Swift packages build SystemPackage from, which on macOS build over System instead
   src = fetchFromGitHub {
     owner = "apple";
     repo = "swift-system";
-    rev = "1.4.2";
-    hash = "sha256-Ju9GpfRugKCNCxpuJdNcXdRz2ywkSMjgtkS9CbgyQw8=";
+    rev = "1.9.1";
+    hash = "sha256-c0AHCN7Nj9C/j8ZBEMk4PMedBTkcqaZj1KZv6uRBAKQ=";
   };
 in
 stdenv.mkDerivation {
   pname = "puredarwin-swift-system";
-  version = "1.4.2";
+  version = "1.9.1";
 
   dontUnpack = true;
   dontFixup = true;
@@ -53,18 +54,21 @@ stdenv.mkDerivation {
     ln -s ${swiftToolchain}/lib/swift/clang $RES/clang
     ln -s ${swiftSrc}/apinotes $RES/apinotes
     printf '%s\n' 'extern module SwiftShims "shims/module.modulemap"' 'extern module _SwiftConcurrencyShims "shims/module.modulemap"' 'extern module SwiftOverlayShims "shims/module.modulemap"' > $RES/module.modulemap
-    # MachPort.swift is left out: it needs the Darwin.Mach submodule PD does not have, plutil uses FilePath only
+    # the C shims System calls, kept inside the library
+    ${swiftToolchain}/bin/clang -c -target ${arch}-apple-macosx14.0 -isysroot $W/MacOSX14.5.sdk -O2 -fPIC -fvisibility=hidden \
+      -I ${src}/Sources/CSystem/include -Wno-everything ${src}/Sources/CSystem/shims.c -o $W/shims.o
+    # linked as swiftSystem, the library's name, as macOS's System module is
     ${swiftToolchain}/bin/swiftc -target ${arch}-apple-macosx14.0 -sdk $W/MacOSX14.5.sdk -resource-dir $RES \
       -parse-as-library -enable-library-evolution -O -swift-version 5 -Xcc -U__OPTIMIZE__ ${platdef} \
       -Xfrontend -disable-availability-checking -no-verify-emitted-module-interface \
-      -module-cache-path $W/mcache -I $STAGE -I ${src}/Sources/CSystem/include -L $STAGE \
-      -ld-path=${nativeLd}/bin/ld -module-name System -D SYSTEM_PACKAGE_DARWIN \
+      -module-cache-path $W/mcache -I $STAGE -I ${src}/Sources/CSystem/include -I ${src}/Sources/CSystemStatFS -L $STAGE \
+      -ld-path=${nativeLd}/bin/ld -module-name System -module-link-name swiftSystem -D SYSTEM_PACKAGE_DARWIN \
       -emit-module -emit-module-path $W/out/System.swiftmodule/${arch}-apple-macos.swiftmodule \
       -emit-module-interface-path $W/out/System.swiftmodule/${arch}-apple-macos.swiftinterface \
       -emit-library -o $W/out/libswiftSystem.dylib \
       -Xlinker -install_name -Xlinker /usr/lib/swift/libswiftSystem.dylib \
       -Xlinker -compatibility_version -Xlinker 1.0.0 \
-      $(find ${src}/Sources/System -name '*.swift' ! -name MachPort.swift | sort)
+      $(find ${src}/Sources/System -name '*.swift' | sort) $W/shims.o
     runHook postBuild
   '';
 
