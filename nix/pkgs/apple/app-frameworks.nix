@@ -47,10 +47,10 @@ let
     "GameController" "ForceFeedback" "OpenAL" "CoreHaptics" "Accelerate" "AVFAudio" "CoreBluetooth" "CoreImage" "CoreMediaIO" "CoreML"
     "CoreWLAN" "CryptoTokenKit" "MediaAccessibility" "ImageCaptureCore" "Network" "OpenDirectory" "SafariServices" "SecurityInterface" "QuickLookUI"
     "StoreKit" "PCSC" "JavaRuntimeSupport" "ExceptionHandling" "OSAKit" "LocalAuthenticationEmbeddedUI" "CoreSpotlight" "Intents" "Photos" "QTKit" "GLKit" "CloudKit"
-    "Contacts" "MetricKit" "Speech" "CallKit" "ScriptingBridge" "AVKit" "PDFKit" "SpriteKit" "WidgetKit" ];
+    "Contacts" "MetricKit" "Speech" "CallKit" "ScriptingBridge" "AVKit" "PDFKit" "WidgetKit" ];
   # the frameworks that import or link AppKit, built in a second derivation over the rest, so that a change to AppKit
   # rebuilds only these and what links them, and packages that need none of them can take core alone
-  appkitFrameworks = [ "GameKit" "MediaPlayer" "WebKit" "AVKit" "PDFKit" "SpriteKit" "SecurityInterface" "LocalAuthenticationEmbeddedUI" ];
+  appkitFrameworks = [ "GameKit" "MediaPlayer" "WebKit" "AVKit" "PDFKit" "SecurityInterface" "LocalAuthenticationEmbeddedUI" ];
   coreFrameworks = lib.filter (f: !(lib.elem f appkitFrameworks)) frameworks;
   build = withAppKit: stdenv.mkDerivation {
   pname = if withAppKit then "puredarwin-app-frameworks" else "puredarwin-app-frameworks-core";
@@ -255,11 +255,11 @@ let
     $CC $LDFLAGS $(fw MediaPlayer) MediaPlayer.o -lFoundation -lCoreFoundation -lobjc -lSystem -o MediaPlayer
     $CC $CFLAGS -x objective-c -c ${srcs.WebKit}/WebKit.m -o WebKit.o
     $CC $LDFLAGS $(fw WebKit) WebKit.o -lAppKit -lFoundation -lCoreFoundation -lobjc -lSystem -o WebKit
-    # views with nothing to play, documents that cannot be opened, scenes that are not drawn
+    # views with nothing to play, documents that cannot be opened
     ${lib.concatMapStringsSep "\n" (f: ''
       $CC $CFLAGS -x objective-c -c ${srcs.${f}}/${f}.m -o ${f}.o
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lAppKit -lCoreGraphics -lFoundation -lCoreFoundation -lobjc -lSystem -o ${f}
-    '') [ "AVKit" "PDFKit" "SpriteKit" ]}
+    '') [ "AVKit" "PDFKit" ]}
     ${lib.concatMapStringsSep "\n" (f: ''
       $CC $CFLAGS -x objective-c -c ${srcs.${f}}/${f}.m -o ${f}.o
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lAppKit -lFoundation -lCoreFoundation -lobjc -lSystem -o ${f}
