@@ -81,7 +81,6 @@ in
                     libcups = ../../src/Libraries/libcups;
                     Accelerate = ../../src/Frameworks/Accelerate;
                     AVFAudio = ../../src/Frameworks/AVFAudio;
-                    CoreBluetooth = ../../src/Frameworks/CoreBluetooth;
                     CoreImage = ../../src/Frameworks/CoreImage;
                     CoreMediaIO = ../../src/Frameworks/CoreMediaIO;
                     PDUSBVideo = ../../src/Kernel/Extensions/PDUSBVideo;
