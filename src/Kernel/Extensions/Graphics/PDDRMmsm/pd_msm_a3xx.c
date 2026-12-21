@@ -140,13 +140,14 @@ ring_wait_idle(struct pd_msm_gpu *g, int ms)
 
 // spec 4: vbif, rbbm, interrupts, ring, protection, then the microcode
 static void
-hw_init(struct pd_msm_gpu *g, const struct firmware *pm4, const struct firmware *pfp)
+hw_init(struct pd_msm_gpu *g, const struct pd_msm_info *info, const struct firmware *pm4,
+    const struct firmware *pfp)
 {
 	const u32 *w;
 
 	gpu_write(g, VBIF_ROUND_ROBIN_QOS_ARB, 0x3);
-	gpu_write(g, VBIF_OUT_RD_LIM_CONF0, 0xa);
-	gpu_write(g, VBIF_OUT_WR_LIM_CONF0, 0xa);
+	gpu_write(g, VBIF_OUT_RD_LIM_CONF0, info->a3xx_vbif_lim);
+	gpu_write(g, VBIF_OUT_WR_LIM_CONF0, info->a3xx_vbif_lim);
 	gpu_write(g, RBBM_GPU_BUSY_MASKED, 0xffffffff);
 	gpu_write(g, RBBM_SP_HYST_CNT, 0x10);
 	gpu_write(g, RBBM_WAIT_IDLE_CLOCKS_CTL, 0x10);
@@ -229,7 +230,7 @@ a3xx_start(struct pd_msm_dev *mdev)
 			release_firmware(pm4);
 		return (error);
 	}
-	hw_init(g, pm4, pfp);
+	hw_init(g, mdev->info, pm4, pfp);
 	release_firmware(pm4);
 	release_firmware(pfp);
 	error = cp_start(g);
