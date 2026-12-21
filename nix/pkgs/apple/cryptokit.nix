@@ -30,8 +30,9 @@ let
   swiftCrypto = fetchFromGitHub {
     owner = "apple";
     repo = "swift-crypto";
-    rev = "3.15.1";
-    hash = "sha256-RzoUBx4l12v0ZamSIAEpHHCRQXxJkXJCwVBEj7Qwg9I=";
+    # the swift-crypto the Swift packages build Crypto from, which re-exports this CryptoKit as on macOS
+    rev = "5.4.0";
+    hash = "sha256-lQl8eHt5hJyGo+jrwVBGFInLAcSTuPLsmNX9LcL4t8o=";
   };
   installName = "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit";
 in
@@ -91,11 +92,18 @@ PY
       ${swiftToolchain}/bin/clang -c $lang -target ${arch}-apple-macosx14.0 -isysroot $W/MacOSX14.5.sdk -O2 -fPIC -fvisibility=hidden \
         -I $CS/CCryptoBoringSSL/include -Wno-everything $CS/CCryptoBoringSSL/$f -o $W/obj/b$n.o
     done
+    # XKCP, the Keccak permutation SHA-3 and the ML-KEM and ML-DSA keys use, and its shims
+    for f in KeccakHash KeccakP-1600-opt64 KeccakSponge SimpleFIPS202; do
+      ${swiftToolchain}/bin/clang -c -target ${arch}-apple-macosx14.0 -isysroot $W/MacOSX14.5.sdk -O2 -fPIC -fvisibility=hidden \
+        -I $CS/CXKCP/include -I $CS/CXKCP/FIPS202-opt64 -Wno-everything $CS/CXKCP/FIPS202-opt64/$f.c -o $W/obj/x-$f.o
+    done
     ${swiftToolchain}/bin/clang -c -target ${arch}-apple-macosx14.0 -isysroot $W/MacOSX14.5.sdk -O2 -fPIC -fvisibility=hidden \
-      -I $CS/CCryptoBoringSSL/include -I $CS/CCryptoBoringSSLShims/include -Wno-everything $CS/CCryptoBoringSSLShims/shims.c -o $W/obj/shims.o
+      -I $CS/CXKCPShims/include -I $CS/CXKCP/include -Wno-everything $CS/CXKCPShims/shims.c -o $W/obj/xkcp-shims.o
 
     # the Swift sources of Crypto and its BoringSSL wrapper become one module, named CryptoKit.
-    # Crypto's random-bytes helper repeats the wrapper's, which the merged module keeps, and its
+    # Each source re-exports CryptoKit where there is one, which this module is, so that is turned off.
+    # The wrapper's API stays inside the module (package), as Apple's CryptoKit has none of it; where
+    # Crypto repeats the wrapper's helpers (random bytes, Data from a span) the wrapper's are kept, and
     # inlinable initializers are not inlined, as a library-evolution module cannot assign the fields of a resilient struct from one
     mkdir -p $W/swift
     python3 - $CS $W/swift <<'PY'
@@ -105,14 +113,32 @@ n = 0
 for top in ('Crypto', 'CryptoBoringWrapper'):
     for root, dirs, files in sorted(os.walk(os.path.join(src, top))):
         for name in sorted(files):
-            if not name.endswith('.swift') or name == 'RNG_boring.swift':
+            if not name.endswith('.swift') or (top == 'CryptoBoringWrapper' and name == 'Data+Span.swift'):
                 continue
             lines = open(os.path.join(root, name)).read().split('\n')
+            if name == 'RNG_boring.swift':
+                kept, skip = [], False
+                for line in lines:
+                    if line.startswith('extension UnsafeMutableRawBufferPointer') or line.startswith('extension OutputRawSpan'):
+                        skip = True
+                        if kept and kept[-1].startswith('@available'):
+                            kept.pop()
+                        continue
+                    if skip:
+                        if line == '}':
+                            skip = False
+                        continue
+                    kept.append(line)
+                lines = kept
             result = []
             for i, line in enumerate(lines):
                 if line.strip() == 'import CryptoBoringWrapper':
                     continue
+                if line.strip() == '#if canImport(CryptoKit)':
+                    line = '#if false'
                 line = re.sub(r'\bCrypto\.', 'CryptoKit.', line)
+                if top == 'CryptoBoringWrapper':
+                    line = re.sub(r'^(\s*(?:@\w+(?:\([^)]*\))?\s+)*)public\b', r'\1package', line)
                 if line.strip() == '@inlinable':
                     j = i + 1
                     while j < len(lines) and lines[j].strip().startswith('@'):
@@ -134,8 +160,8 @@ PY
     ${swiftToolchain}/bin/swiftc -target ${arch}-apple-macosx14.0 -sdk $W/MacOSX14.5.sdk -resource-dir $RES \
       -parse-as-library -enable-library-evolution -O -swift-version 5 -Xcc -U__OPTIMIZE__ ${platdef} \
       -Xfrontend -disable-availability-checking -no-verify-emitted-module-interface \
-      -module-cache-path $W/mcache -I $STAGE -I $STAGE/_FoundationCShims -I $CS/CCryptoBoringSSL/include -I $CS/CCryptoBoringSSLShims/include \
-      -D CRYPTO_IN_SWIFTPM -D CRYPTO_IN_SWIFTPM_FORCE_BUILD_API -package-name swift_crypto -F ${swiftFoundationOverlay}/System/Library/Frameworks -L $STAGE \
+      -module-cache-path $W/mcache -I $STAGE -I $STAGE/_FoundationCShims -I $CS/CCryptoBoringSSL/include -I $CS/CXKCP/include -I $CS/CXKCPShims/include \
+      -D CRYPTO_IN_SWIFTPM -D CRYPTO_IN_SWIFTPM_FORCE_BUILD_API -package-name swift_crypto -enable-experimental-feature Lifetimes -F ${swiftFoundationOverlay}/System/Library/Frameworks -L $STAGE \
       -Xlinker -dylib_file -Xlinker /System/Library/Frameworks/Combine.framework/Versions/A/Combine:${swiftFoundationOverlay}/System/Library/Frameworks/Combine.framework/Versions/A/Combine \
       -ld-path=${nativeLd}/bin/ld -module-name CryptoKit \
       -emit-module -emit-module-path $FW/Modules/CryptoKit.swiftmodule/${arch}-apple-macos.swiftmodule \
