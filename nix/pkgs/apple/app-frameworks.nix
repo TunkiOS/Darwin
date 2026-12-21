@@ -47,7 +47,7 @@ let
     "GameController" "ForceFeedback" "OpenAL" "CoreHaptics" "Accelerate" "AVFAudio" "CoreBluetooth" "CoreImage" "CoreMediaIO" "CoreML"
     "CoreWLAN" "CryptoTokenKit" "MediaAccessibility" "ImageCaptureCore" "Network" "OpenDirectory" "SafariServices" "SecurityInterface" "QuickLookUI"
     "StoreKit" "PCSC" "JavaRuntimeSupport" "ExceptionHandling" "OSAKit" "LocalAuthenticationEmbeddedUI" "CoreSpotlight" "Intents" "Photos" "QTKit" "GLKit" "CloudKit"
-    "Contacts" "MetricKit" "Speech" "CallKit" "ScriptingBridge" "AVKit" "PDFKit" "SpriteKit" "WidgetKit" ];
+    "Contacts" "MetricKit" "Speech" "CallKit" "ScriptingBridge" "AVKit" "PDFKit" "WidgetKit" ];
 in
 stdenv.mkDerivation {
   pname = "puredarwin-app-frameworks";
@@ -164,11 +164,11 @@ stdenv.mkDerivation {
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lFoundation -lCoreFoundation -lobjc -lSystem -o ${f}
     '') [ "AuthenticationServices" "LocalAuthentication" "CoreLocation" "Vision" "IOBluetooth" "GameController" "CoreHaptics" "CloudKit"
       "Contacts" "MetricKit" "Speech" "CallKit" "ScriptingBridge" ]}
-    # views with nothing to play, documents that cannot be opened, scenes that are not drawn
+    # views with nothing to play, documents that cannot be opened
     ${lib.concatMapStringsSep "\n" (f: ''
       $CC $CFLAGS -x objective-c -c ${srcs.${f}}/${f}.m -o ${f}.o
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lAppKit -lCoreGraphics -lFoundation -lCoreFoundation -lobjc -lSystem -o ${f}
-    '') [ "AVKit" "PDFKit" "SpriteKit" ]}
+    '') [ "AVKit" "PDFKit" ]}
     ${lib.concatMapStringsSep "\n" (f: ''
       $CC $CFLAGS -c ${srcs.${f}}/${f}.c -o ${f}.o
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lCoreFoundation -lSystem -o ${f}
