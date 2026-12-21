@@ -608,13 +608,14 @@ static struct platform_driver pd_msm_platform_driver = {
 };
 
 // each soc's clock and power provider goes in before the gpu can probe, they match by
-// compatible so the others stay idle (sc8280xp's would sit next to msm8916's)
+// compatible so the others stay idle (sc8280xp's and sc7180's would sit next to msm8916's)
 static int __init
 pd_msm_init(void)
 {
 	pd_msm_gcc8916_register();
 	pd_msm_gcc8917_register();
     pd_msm_gpucc8280_register();
+    pd_msm_gpucc7180_register();
 	return (platform_driver_register(&pd_msm_platform_driver));
 }
 module_init(pd_msm_init);
