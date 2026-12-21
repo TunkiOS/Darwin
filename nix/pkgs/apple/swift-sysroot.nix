@@ -22,6 +22,9 @@
 , cfModulemap
   # its Combine.framework, which the Dispatch module imports
 , swiftRuntime
+  # sqlite3.h and /usr/lib/libsqlite3.dylib, for the SQLite3 module macOS's SDK has
+, sqlite ? null
+, libsqlite3Dylib ? null
 }:
 
 let
@@ -92,6 +95,12 @@ stdenv.mkDerivation {
     head -n -1 $R/usr/include/module.modulemap > $TMPDIR/darwin.map
     printf '  module os { module lock { header "os/lock.h" export * } }\n}\nmodule MachO [system] [extern_c] { module dyld { header "mach-o/dyld.h" export * } }\n' >> $TMPDIR/darwin.map
     cp $TMPDIR/darwin.map $R/usr/include/module.modulemap
+    ${lib.optionalString (sqlite != null && libsqlite3Dylib != null) ''
+      # SQLite3, as macOS's SDK names it: the system's libsqlite3 and its header
+      cp ${lib.getDev sqlite}/include/sqlite3.h ${lib.getDev sqlite}/include/sqlite3ext.h $R/usr/include/
+      cp -L ${libsqlite3Dylib}/usr/lib/libsqlite3.dylib $R/usr/lib/
+      printf 'module SQLite3 [system] {\n  header "sqlite3.h"\n  link "sqlite3"\n  export *\n  explicit module Ext {\n    header "sqlite3ext.h"\n    export *\n  }\n}\n' >> $R/usr/include/module.modulemap
+    ''}
 
     # Foundation lives in its framework only: a second copy of the headers under usr/include/Foundation is claimed by
     # whichever module includes it first, and the Foundation apinotes (the bridging) then never apply
