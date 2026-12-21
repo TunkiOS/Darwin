@@ -58,6 +58,13 @@ let
     hash = "sha256-wpMJ9jS/SYrYOyoEj/vIedDPF4urM4cG0TKBUqL3K9w=";
   };
 
+  # TunkiOS/frameworks' changes to the runtime sources: the prespecializations and _StringGuts accessors
+  # the SDKs' Swift interface declares, and the fallback for a libdispatch without dispatch_async_swift_job
+  runtimePatches = [
+    ../../../tunki/frameworks/Scripts/swift-runtime-prespecialize.patch
+    ../../../tunki/frameworks/Scripts/swift-runtime-no-dispatch-swift-job.patch
+  ];
+
   # strong /usr/lib/swift dependencies of real apps that only need to exist for now
   placeholders = [
     "AVFoundation" "CoreAudio" "CoreImage" "CoreMIDI" "CoreMedia" "DataDetection"
@@ -119,6 +126,9 @@ stdenv.mkDerivation {
     S=$W/swift
     cp -r ${swiftSrc} $S
     chmod -R u+w $S
+    for p in ${lib.concatStringsSep " " (map (p: "${p}") runtimePatches)}; do
+      patch -p1 -d $S < $p
+    done
     cmake -P $S/Runtimes/Resync.cmake > /dev/null
     STAGE=$W/stage
     RES=$W/res
@@ -147,7 +157,7 @@ stdenv.mkDerivation {
     set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
     set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
     set(CMAKE_C_FLAGS_INIT "-fuse-ld=${nativeLd}/bin/ld ${platdef}")
-    set(CMAKE_CXX_FLAGS_INIT "-fuse-ld=${nativeLd}/bin/ld ${platdef}")
+    set(CMAKE_CXX_FLAGS_INIT "-fuse-ld=${nativeLd}/bin/ld ${platdef} -DSWIFT_CONCURRENCY_NO_DISPATCH_SWIFT_JOB=1")
     set(CMAKE_Swift_FLAGS_INIT "-ld-path=${nativeLd}/bin/ld ${lib.optionalString (platdef != "") "-Xcc ${platdef}"}")
     EOF
 
