@@ -509,6 +509,7 @@ a6xx_secure_exit(struct pd_msm_dev *mdev, struct a6xx_state *st)
 #define RBBM_INT_CLEAR_CMD      0x0037
 #define CP_SCRATCH_2            0x0885          // CP_SCRATCH[0] is 0x0883 in crashdec
 #define GMU_PWR_COL_KEEPALIVE   0x1f8c3         // run1 0x03d7e30c
+#define CP_ALWAYS_ON_COUNTER    0x0980          // 64 bits, the low word first [XML a6xx.xml]
 
 #define CP_MEM_WRITE            0x3d
 #define CP_INDIRECT_BUFFER      0x3f
@@ -611,6 +612,32 @@ a6xx_completed(struct pd_msm_dev *mdev)
 {
     rmb();
     return (READ_ONCE(*(volatile u32 *)mdev->gpu.memptrs->cpu));
+}
+
+// gpu.lock held. The cp's always-on counter, the clock its CP_REG_TO_MEM timestamps copy. The
+// keepalive holds the gx powered for the reads, as around the fence ack. The high word is read
+// before and after the low one, so a carry between the two reads is seen and the low word reread
+static int
+a6xx_timestamp(struct pd_msm_dev *mdev, u64 *value)
+{
+    struct a6xx_state *st = mdev->gpu.gen;
+    u32 hi, hi2, lo;
+    int tries;
+
+    gmu_write(st, GMU_PWR_COL_KEEPALIVE, 1);
+    hi = gpu_read(mdev, CP_ALWAYS_ON_COUNTER + 1);
+    for (tries = 0; tries < 3; tries++) {
+        lo = gpu_read(mdev, CP_ALWAYS_ON_COUNTER);
+        hi2 = gpu_read(mdev, CP_ALWAYS_ON_COUNTER + 1);
+        if (hi2 == hi)
+            break;
+        hi = hi2;
+    }
+    gmu_write(st, GMU_PWR_COL_KEEPALIVE, 0);
+    if (tries == 3)
+        return (-EIO);
+    *value = (u64)hi << 32 | lo;
+    return (0);
 }
 
 // polled waits, so the interrupt is acked here
@@ -1040,4 +1067,5 @@ const struct pd_msm_gpu_funcs pd_msm_a6xx_funcs = {
     .selftest_ib = a6xx_selftest_ib,
     .fill_ib = a6xx_fill_ib,
     .irq_stop = a6xx_irq_stop,
+    .timestamp = a6xx_timestamp,
 };
