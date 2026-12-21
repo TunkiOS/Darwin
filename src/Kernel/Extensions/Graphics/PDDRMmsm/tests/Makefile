@@ -7,7 +7,8 @@ CFLAGS += -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -W
 	-Wno-missing-field-initializers -Werror=implicit-function-declaration \
 	-DPD_MSM_HOST_TEST -I. -Ishim -Ishim/include -I.. -I../include/uapi -include shim/pd_msm_host.h
 
-SUITES = test_smmu500 test_a6xx test_display test_syncobj test_pgtable test_a3xx test_gcc8917
+SUITES = test_smmu500 test_a6xx test_display test_syncobj test_pgtable test_a3xx test_gcc8917 test_gpucc7180 \
+	test_a618
 COMMON = fake.c fake_msm.c
 
 all: $(SUITES)
