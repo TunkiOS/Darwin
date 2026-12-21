@@ -62,7 +62,6 @@
                     ScriptingBridge = ../../../src/Frameworks/ScriptingBridge;
                     AVKit = ../../../src/Frameworks/AVKit;
                     PDFKit = ../../../src/Frameworks/PDFKit;
-                    SpriteKit = ../../../src/Frameworks/SpriteKit;
                     CoreWLAN = ../../../src/Frameworks/CoreWLAN;
                     CryptoTokenKit = ../../../src/Frameworks/CryptoTokenKit;
                     MediaAccessibility = ../../../src/Frameworks/MediaAccessibility;
