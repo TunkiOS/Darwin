@@ -44,7 +44,7 @@ let
   frameworks = [ "CoreMedia" "UniformTypeIdentifiers" "ImageIO" "UserNotifications" "ScreenCaptureKit" "GameKit" "ModelIO"
     "VideoToolbox" "AVFoundation" "MediaPlayer" "CoreMIDI" "AuthenticationServices" "LocalAuthentication" "CoreLocation"
     "Vision" "ServiceManagement" "IOBluetooth" "Accessibility" "AddressBook" "GSS" "ColorSync" "WebKit"
-    "GameController" "ForceFeedback" "OpenAL" "CoreHaptics" "Accelerate" "AVFAudio" "CoreBluetooth" "CoreImage" "CoreMediaIO" "CoreML"
+    "GameController" "ForceFeedback" "OpenAL" "CoreHaptics" "Accelerate" "AVFAudio" "CoreImage" "CoreMediaIO" "CoreML"
     "CoreWLAN" "CryptoTokenKit" "MediaAccessibility" "ImageCaptureCore" "Network" "OpenDirectory" "SafariServices" "SecurityInterface" "QuickLookUI"
     "StoreKit" "PCSC" "JavaRuntimeSupport" "ExceptionHandling" "OSAKit" "LocalAuthenticationEmbeddedUI" "CoreSpotlight" "Intents" "Photos" "QTKit" "GLKit" "CloudKit"
     "Contacts" "MetricKit" "Speech" "CallKit" "ScriptingBridge" "AVKit" "PDFKit" "WidgetKit" ];
@@ -200,14 +200,14 @@ let
     $CC $LDFLAGS $(fw Network) Network.o -F${security}/System/Library/Frameworks \
       ${swiftAppObjects}/lib/Network.o $SWIFTLIBS -framework Security -lFoundation -lCoreFoundation -lobjc -lSystem -o Network
 
-    # frameworks Chromium-based apps link: vDSP in C, and services with no backend here (speech, Bluetooth LE, Wi-Fi,
+    # frameworks Chromium-based apps link: vDSP in C, and services with no backend here (speech, Wi-Fi,
     # smart cards, directory nodes, the store, ML models), CoreImage over QuartzCore's CIImage
     $CC $CFLAGS -O3 -c ${srcs.Accelerate}/Accelerate.c -o Accelerate.o
     $CC $LDFLAGS $(fw Accelerate) Accelerate.o -lSystem -o Accelerate
     ${lib.concatMapStringsSep "\n" (f: ''
       $CC $CFLAGS -x objective-c -c ${srcs.${f}}/${f}.m -o ${f}.o
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lFoundation -lCoreFoundation -lobjc -lSystem -o ${f}
-    '') [ "ImageCaptureCore" "CoreBluetooth" "CoreML" "CoreWLAN" "CryptoTokenKit" "OpenDirectory" "SafariServices" "QuickLookUI" "Photos" "ExceptionHandling" "OSAKit" "QTKit" "GLKit" ]}
+    '') [ "ImageCaptureCore" "CoreML" "CoreWLAN" "CryptoTokenKit" "OpenDirectory" "SafariServices" "QuickLookUI" "Photos" "ExceptionHandling" "OSAKit" "QTKit" "GLKit" ]}
     $CC $CFLAGS -x objective-c -c ${srcs.StoreKit}/StoreKit.m -o StoreKit.o
     $CC $LDFLAGS $(fw StoreKit) StoreKit.o ${swiftAppObjects}/lib/StoreKit.o $SWIFTLIBS -lFoundation -lCoreFoundation -lobjc -lSystem -o StoreKit
     # WidgetKit: Swift only
