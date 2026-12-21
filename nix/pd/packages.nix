@@ -1627,6 +1627,8 @@ in
     dispatchModulemap = ../../src/Libraries/libSystem/libdispatch/dispatch/darwin/module.modulemap;
     cfModulemap = ../../src/Frameworks/CoreFoundation/Base.subproj/module.modulemap;
     appleSdk = pkgs.appleSdk;
+    sqlite = self.sqlite;
+    libsqlite3Dylib = self.libsqlite3Dylib;
   };
   # the tz database CoreFoundation reads time zones from
   tzdata = pkgs.runCommand "puredarwin-tzdata" { meta.license = pkgs.tzdata.meta.license; } ''
