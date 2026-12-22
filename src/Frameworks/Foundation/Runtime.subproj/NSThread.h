@@ -16,6 +16,16 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+#ifndef NSQualityOfServiceDefined
+#define NSQualityOfServiceDefined
+typedef NS_ENUM(NSInteger, NSQualityOfService) {
+    NSQualityOfServiceUserInteractive = 0x21,
+    NSQualityOfServiceUserInitiated = 0x19,
+    NSQualityOfServiceUtility = 0x11,
+    NSQualityOfServiceBackground = 0x09,
+    NSQualityOfServiceDefault = -1
+};
+#endif
 
 @interface NSThread : NSObject {
     NSMutableDictionary *_dictionary;
@@ -31,6 +41,7 @@ NS_ASSUME_NONNULL_BEGIN
     BOOL _cancelled;
     NSString *_name;
     void (^_block)(void);
+    NSQualityOfService _qualityOfService;
 }
 
 + (NSThread *)currentThread;
@@ -57,6 +68,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString *)name;
 - (void)setName:(NSString *)name;
 - (void)setSharedObject:(id)object forClassName:(NSString *)className;
+
+// The importance of the thread's work, recorded for the thread; set before -start, as Cocoa expects
+@property NSQualityOfService qualityOfService;
 
 @end
 
