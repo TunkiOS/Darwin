@@ -925,6 +925,35 @@ let
         inherit arm64CrossToolchain;
         xnu-loader = xnu-loader.outPath;
       };
+      # the same board with its root on a USB stick in the USB-C port: the disk image for the stick and a
+      # kernel partition that mounts the stick's root by its UUID, runs launchd, then the boot check
+      sc7180RootUUID = "7d3c5a90-2b4e-4f61-8a17-c0e5d2b9f381";
+      chromebookSc7180Usb = pkgs.callPackage ./chromebook-sc7180.nix {
+        kc = kcArm64Sc7180DebugBuild;
+        inherit arm64CrossToolchain;
+        xnu-loader = xnu-loader.outPath;
+        rootUUID = sc7180RootUUID;
+        extraBootArgs = "pdmsm=1 pdduetcheck=1";
+        name = "puredarwin-sc7180-wormdingler-usb";
+      };
+      # the firmware loads only the kernel partition, so the image's ESP and loader go unused on this board
+      imageArm64Sc7180Build = pkgs.callPackage ../image.nix {
+        baseSystem = splitBaseSystemArm64VirtMinimal;
+        extraPackages = imageExtraPackagesArm64Configd
+          ++ lib.optional (sudoArm64Build != null) sudoArm64Build
+          # freedreno and turnip are the same drivers for every Adreno the msm driver runs
+          ++ lib.optional (a690GlArm64Bundle != null) a690GlArm64Bundle
+          ++ lib.optional (a690VkArm64Bundle != null) a690VkArm64Bundle
+          ++ [ chromebookSc7180.firmware chromebookSc7180.checkJob ];
+        kc = kcArm64Sc7180DebugBuild;
+        xnuLoader = xnuLoaderArm64;
+        apfsprogs = pkgs.apfsprogs;
+        efiBinary = "BOOTAA64.EFI";
+        espMB = 256;
+        rootMB = 4096;
+        rootUUID = sc7180RootUUID;
+        imageFileName = "puredarwin-arm64-sc7180-wormdingler.img";
+      };
       imageExtraPackages = lib.attrValues imageExtraPackageSet;
       # image-store-minimal plus Nix and a toolchain, a PD guest that builds natively
       builderPackageSet = {
@@ -2709,6 +2738,12 @@ EOF
       bootimg-arm64-sdm670-sargo = bootimgArm64Sdm670 "sargo";
       bootimg-arm64-sdm670-bonito = bootimgArm64Sdm670 "bonito-tianma";
       bootimg-arm64-sc7180-wormdingler = chromebookSc7180.kpart;
+      # the USB stick's image and the kernel partition that boots it, side by side
+      image-arm64-sc7180-wormdingler = pkgs.runCommand "puredarwin-sc7180-wormdingler-usb" { } ''
+        mkdir -p $out
+        ln -s ${imageArm64Sc7180Build}/* $out/
+        ln -s ${chromebookSc7180Usb.kpart}/* $out/
+      '';
       kc-arm64-t8010 = kcArm64T8010ReleaseBuild;
       kc-arm64-virt4k-debug = kcArm64Virt4kDebugBuild;
       kc-arm64-sun50i = kcArm64Sun50iReleaseBuild;
