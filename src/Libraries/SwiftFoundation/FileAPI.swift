@@ -19,6 +19,20 @@ extension NSFileManager {
 	}
 }
 
+// macOS's FileManager has the URL directory calls from Objective-C, FoundationEssentials' only the path ones,
+// so these forward to NSFileManager
+extension FileManager {
+	public func enumerator(at url: URL, includingPropertiesForKeys keys: [NSURLResourceKey]?, options mask: FileManager.DirectoryEnumerationOptions = [], errorHandler handler: ((URL, Error) -> Bool)? = nil) -> NSDirectoryEnumerator? {
+		let names: [Any]? = keys.map { $0.map { $0.rawValue as Any } }
+		return NSFileManager().enumerator(at: url, includingPropertiesForKeys: names, options: NSDirectoryEnumerationOptions(rawValue: mask.rawValue), errorHandler: handler)
+	}
+
+	public func contentsOfDirectory(at url: URL, includingPropertiesForKeys keys: [NSURLResourceKey]?, options mask: FileManager.DirectoryEnumerationOptions = []) throws -> [URL] {
+		let names: [Any] = keys.map { $0.map { $0.rawValue as Any } } ?? []
+		return try NSFileManager().contentsOfDirectory(at: url, includingPropertiesForKeys: names, options: NSDirectoryEnumerationOptions(rawValue: mask.rawValue))
+	}
+}
+
 extension String {
 	public init?(bytesNoCopy bytes: UnsafeMutableRawPointer, length: Int, encoding: String.Encoding, freeWhenDone flag: Bool) {
 		let s = String(bytes: UnsafeRawBufferPointer(start: bytes, count: length), encoding: encoding)
