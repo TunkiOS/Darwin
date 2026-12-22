@@ -36,17 +36,17 @@ typedef void *xpc_object_t;
 XPC_DECL(xpc_connection);
 XPC_DECL(xpc_endpoint);
 
+// Every pointer below is non-null unless marked _Nullable, as on macOS, so that
+// Swift sees the same optionals there
+OS_ASSUME_NONNULL_BEGIN
 __BEGIN_DECLS
 
 // The descriptor of an object's type, compared against the XPC_TYPE_* constants
 typedef const struct _xpc_type_s *xpc_type_t;
 
 #ifdef __BLOCKS__
-// Receives a message or an error object, never NULL, as on macOS, so that Swift
-// passes it as a non-optional value
-OS_ASSUME_NONNULL_BEGIN
+// Receives a message or an error object
 typedef void (^xpc_handler_t)(xpc_object_t object);
-OS_ASSUME_NONNULL_END
 #endif
 
 // Receives each new peer connection a service listener accepts
@@ -132,7 +132,7 @@ bool
 xpc_equal(xpc_object_t object1, xpc_object_t object2);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_copy(xpc_object_t object);
 
 // The result is malloc'd and the caller frees it
@@ -200,7 +200,7 @@ xpc_date_get_value(xpc_object_t xdate);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
 xpc_object_t
-xpc_data_create(const void *bytes, size_t length);
+xpc_data_create(const void * _Nullable bytes, size_t length);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
 xpc_object_t
@@ -211,7 +211,7 @@ size_t
 xpc_data_get_length(xpc_object_t xdata);
 
 XPC_EXPORT XPC_WARN_RESULT
-const void *
+const void * _Nullable
 xpc_data_get_bytes_ptr(xpc_object_t xdata);
 
 XPC_EXPORT
@@ -237,23 +237,23 @@ size_t
 xpc_string_get_length(xpc_object_t xstring);
 
 XPC_EXPORT XPC_WARN_RESULT
-const char *
+const char * _Nullable
 xpc_string_get_string_ptr(xpc_object_t xstring);
 
 // UUIDs
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
 xpc_object_t
-xpc_uuid_create(const uuid_t uuid);
+xpc_uuid_create(const uuid_t _Nonnull uuid);
 
 XPC_EXPORT XPC_WARN_RESULT
-const uint8_t *
+const uint8_t * _Nullable
 xpc_uuid_get_bytes(xpc_object_t xuuid);
 
 // File descriptors
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_fd_create(int fd);
 
 XPC_EXPORT XPC_WARN_RESULT
@@ -268,7 +268,7 @@ xpc_shmem_create(void *region, size_t length);
 
 XPC_EXPORT XPC_WARN_RESULT
 size_t
-xpc_shmem_map(xpc_object_t xshmem, void **region);
+xpc_shmem_map(xpc_object_t xshmem, void * _Nullable * _Nonnull region);
 
 // Arrays
 
@@ -278,7 +278,7 @@ typedef bool (^xpc_array_applier_t)(size_t index, xpc_object_t value);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
 xpc_object_t
-xpc_array_create(const xpc_object_t *objects, size_t count);
+xpc_array_create(const xpc_object_t _Nonnull * _Nullable objects, size_t count);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
 xpc_object_t
@@ -328,7 +328,7 @@ xpc_array_set_date(xpc_object_t xarray, size_t index, int64_t value);
 
 XPC_EXPORT
 void
-xpc_array_set_data(xpc_object_t xarray, size_t index, const void *bytes,
+xpc_array_set_data(xpc_object_t xarray, size_t index, const void * _Nullable bytes,
 	size_t length);
 
 XPC_EXPORT
@@ -337,7 +337,7 @@ xpc_array_set_string(xpc_object_t xarray, size_t index, const char *string);
 
 XPC_EXPORT
 void
-xpc_array_set_uuid(xpc_object_t xarray, size_t index, const uuid_t uuid);
+xpc_array_set_uuid(xpc_object_t xarray, size_t index, const uuid_t _Nonnull uuid);
 
 XPC_EXPORT
 void
@@ -369,23 +369,23 @@ int64_t
 xpc_array_get_date(xpc_object_t xarray, size_t index);
 
 XPC_EXPORT XPC_WARN_RESULT
-const void *
-xpc_array_get_data(xpc_object_t xarray, size_t index, size_t *length);
+const void * _Nullable
+xpc_array_get_data(xpc_object_t xarray, size_t index, size_t * _Nullable length);
 
 XPC_EXPORT XPC_WARN_RESULT
-const char *
+const char * _Nullable
 xpc_array_get_string(xpc_object_t xarray, size_t index);
 
 XPC_EXPORT XPC_WARN_RESULT
-const uint8_t *
+const uint8_t * _Nullable
 xpc_array_get_uuid(xpc_object_t xarray, size_t index);
 
 XPC_EXPORT XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_array_get_array(xpc_object_t xarray, size_t index);
 
 XPC_EXPORT XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_array_get_dictionary(xpc_object_t xarray, size_t index);
 
 XPC_EXPORT XPC_WARN_RESULT
@@ -393,7 +393,7 @@ int
 xpc_array_dup_fd(xpc_object_t xarray, size_t index);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
-xpc_connection_t
+xpc_connection_t _Nullable
 xpc_array_create_connection(xpc_object_t xarray, size_t index);
 
 // Dictionaries
@@ -404,7 +404,8 @@ typedef bool (^xpc_dictionary_applier_t)(const char *key, xpc_object_t value);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
 xpc_object_t
-xpc_dictionary_create(const char *const *keys, const xpc_object_t *values,
+xpc_dictionary_create(const char * _Nonnull const * _Nullable keys,
+	const xpc_object_t _Nullable * _Nullable values,
 	size_t count);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
@@ -413,16 +414,16 @@ xpc_dictionary_create_empty(void);
 
 // The reply dictionary for a message that arrived over a connection
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_dictionary_create_reply(xpc_object_t original);
 
 XPC_EXPORT
 void
 xpc_dictionary_set_value(xpc_object_t xdict, const char *key,
-	xpc_object_t value);
+	xpc_object_t _Nullable value);
 
 XPC_EXPORT XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_dictionary_get_value(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_WARN_RESULT
@@ -436,7 +437,7 @@ xpc_dictionary_apply(xpc_object_t xdict, xpc_dictionary_applier_t applier);
 #endif
 
 XPC_EXPORT XPC_WARN_RESULT
-xpc_connection_t
+xpc_connection_t _Nullable
 xpc_dictionary_get_remote_connection(xpc_object_t xdict);
 
 XPC_EXPORT
@@ -461,7 +462,7 @@ xpc_dictionary_set_date(xpc_object_t xdict, const char *key, int64_t value);
 
 XPC_EXPORT
 void
-xpc_dictionary_set_data(xpc_object_t xdict, const char *key, const void *bytes,
+xpc_dictionary_set_data(xpc_object_t xdict, const char *key, const void * _Nullable bytes,
 	size_t length);
 
 XPC_EXPORT
@@ -471,7 +472,7 @@ xpc_dictionary_set_string(xpc_object_t xdict, const char *key,
 
 XPC_EXPORT
 void
-xpc_dictionary_set_uuid(xpc_object_t xdict, const char *key, const uuid_t uuid);
+xpc_dictionary_set_uuid(xpc_object_t xdict, const char *key, const uuid_t _Nonnull uuid);
 
 XPC_EXPORT
 void
@@ -508,23 +509,23 @@ int64_t
 xpc_dictionary_get_date(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_WARN_RESULT
-const void *
-xpc_dictionary_get_data(xpc_object_t xdict, const char *key, size_t *length);
+const void * _Nullable
+xpc_dictionary_get_data(xpc_object_t xdict, const char *key, size_t * _Nullable length);
 
 XPC_EXPORT XPC_WARN_RESULT
-const char *
+const char * _Nullable
 xpc_dictionary_get_string(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_WARN_RESULT
-const uint8_t *
+const uint8_t * _Nullable
 xpc_dictionary_get_uuid(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_dictionary_get_array(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_WARN_RESULT
-xpc_object_t
+xpc_object_t _Nullable
 xpc_dictionary_get_dictionary(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_WARN_RESULT
@@ -536,7 +537,7 @@ mach_port_t
 xpc_dictionary_copy_mach_send(xpc_object_t xdict, const char *key);
 
 XPC_EXPORT XPC_MALLOC XPC_RETURNS_RETAINED XPC_WARN_RESULT
-xpc_connection_t
+xpc_connection_t _Nullable
 xpc_dictionary_create_connection(xpc_object_t xdict, const char *key);
 
 // Transactions and service entry
@@ -557,11 +558,12 @@ xpc_main(xpc_connection_handler_t handler);
 #ifdef __BLOCKS__
 XPC_EXPORT
 void
-xpc_set_event_stream_handler(const char *stream, dispatch_queue_t targetq,
+xpc_set_event_stream_handler(const char *stream, dispatch_queue_t _Nullable targetq,
 	xpc_handler_t handler);
 #endif
 
 __END_DECLS
+OS_ASSUME_NONNULL_END
 
 #include <xpc/connection.h>
 #include <xpc/endpoint.h>
