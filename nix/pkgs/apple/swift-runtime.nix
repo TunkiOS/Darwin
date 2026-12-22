@@ -235,8 +235,9 @@ stdenv.mkDerivation {
       -e 's/^extension CGFloat *:/@available(macOS 10.0, *) @_originallyDefinedIn(module: "CoreGraphics", macOS 14.0)\n&/' \
       $D/CoreGraphics/CGFloat.swift.gyb > $W/CGFloat.swift.gyb
     $B CoreFoundation "$D/CoreFoundation/CoreFoundation.swift $W/CGFloat.swift.gyb" -framework CoreFoundation
-    # libxpc has no _xpc_event_key_name, so XPC_EVENT_KEY_NAME stays out
-    sed -e '/XPC_EVENT_KEY_NAME/d' ${swiftXpcOverlay} > $W/XPC.swift
+    # libxpc has no _xpc_event_key_name or _xpc_type_activity, so XPC_EVENT_KEY_NAME
+    # and XPC_TYPE_ACTIVITY stay out
+    sed -e '/XPC_EVENT_KEY_NAME/d' -e '/var XPC_TYPE_ACTIVITY/,/^}/d' ${swiftXpcOverlay} > $W/XPC.swift
     $B XPC "$W/XPC.swift"
 
     for m in ${lib.concatStringsSep " " placeholders}; do
