@@ -265,6 +265,8 @@ void __iomem *pd_msm_gpucc8280_window(int which);
 // pd_msm_gpucc7180.c: sc7180's gcc gpu clocks, gpucc and the cx gdsc
 void pd_msm_gpucc7180_register(void);
 void __iomem *pd_msm_gpucc7180_window(int which);
+// pd_msm_disp7180.c: lights sc7180's internal panel, under pddisp7180=1
+void pd_msm_disp7180_start(void);
 
 // pd_msm_gpu.c: flight staging from the pdmsmstage boot-arg, 0 runs everything
 int pd_msm_stage(void);
