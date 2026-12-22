@@ -11,7 +11,7 @@ cd "$R/usr/include"
 
 # kernel-private, ObjC, dispatch and arch-foreign trees belong to other modules or none
 skip='^(module|pd_|puredarwin|objc/|dispatch/|os/|xpc/|c\+\+/|libxml2/|CoreEntitlements/|CodeSignature/|TrustCache/|corecrypto/|image4/|img4/|CommonCrypto/|libDER/|security_libDER/|secure/|acpi/|System/|uuid/|device/|bsm/|servers/|arm|riscv|x86_64/|.*_private\.h|.*_priv\.h|.*_internal\.h|.*Private.*|asl_|launch_|vproc|bootstrap_priv|dlfcn_private|Block_private|AvailabilityInternal|AvailabilityProhibited|string_x86|openlibm_|cdefs-compat|types-compat|aliasdb|printerdb|mach_debug/|.*legacy.*)'
-list=$( (ls *.h sys/_types/*.h _types/*.h i386/*.h sys/*.h mach/*.h mach/machine/*.h machine/*.h \
+list=$( (ls *.h sys/_types/*.h sys/_pthread/*.h _types/*.h i386/*.h sys/*.h mach/*.h mach/machine/*.h machine/*.h \
   netinet/*.h netinet6/*.h arpa/*.h net/*.h mach-o/*.h malloc/*.h libkern/*.h libkern/i386/*.h 2>/dev/null) \
   | grep -Ev "$skip" | sort -u)
 
@@ -37,6 +37,7 @@ group() {
     mach/machine/*) echo Mach.machine ;;
     mach/*) echo Mach ;;
     sys/_types/*) echo sys._types ;;
+    sys/_pthread/*) echo sys._pthread ;;
     sys/*) case $posix_sys_set in *" $b "*) echo POSIX.sys ;; *) echo sys ;; esac ;;
     _types/*) echo _types ;;
     i386/*) echo i386 ;;
