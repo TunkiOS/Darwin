@@ -84,6 +84,7 @@ let
       /src/Libraries/libcxx/include
       /src/Libraries/libcxx/vendor/llvm/default_assertion_handler.in
       /src/Libraries/CommonCrypto/include/CommonCrypto
+      /src/Libraries/CommonCrypto/include/module.modulemap
       /src/Libraries/libcxxabi/config/__config_site
       /src/Libraries/libcxxabi/include/cxxabi.h
       /src/Libraries/libcxxabi/include/__cxxabi_config.h
@@ -172,6 +173,8 @@ let
     [ "${libxml2.dev}/include/libxml2" "usr/include/libxml2" ]
   ];
   files = [
+    # CommonCrypto's module map, beside its headers as in Apple's SDK, so Swift can import CommonCrypto
+    [ "${root}/src/Libraries/CommonCrypto/include/module.modulemap" "usr/include/CommonCrypto/module.modulemap" ]
     # The public IOKit/hid surface: the transitive closure of IOHIDLib.h, and
     # nothing else. Named files, never a directory copy - IOHIDFamily has kernel
     # C++ IOHIDDevice.h/IOHIDElement.h/IOHIDUserDevice.h under the same names as
