@@ -86,6 +86,7 @@ let
       /src/Libraries/CommonCrypto/include/CommonCrypto
       /src/Libraries/CommonCrypto/include/module.modulemap
       /src/Libraries/IOKit/iokituser/Modules/module.modulemap
+      /src/Libraries/simd/include/simd
       /src/Libraries/libcxxabi/config/__config_site
       /src/Libraries/libcxxabi/include/cxxabi.h
       /src/Libraries/libcxxabi/include/__cxxabi_config.h
@@ -170,6 +171,8 @@ let
     [ "${root}/src/Libraries/libcxx/include" "usr/include/c++/v1" ]
     # Apple ships CommonCrypto in /usr/include; python's mimalloc wants it.
     [ "${root}/src/Libraries/CommonCrypto/include/CommonCrypto" "usr/include/CommonCrypto" ]
+    # the simd vector, matrix and quaternion headers with their module map, as in Apple's SDK
+    [ "${root}/src/Libraries/simd/include/simd" "usr/include/simd" ]
     [ "${zlib.dev}/include" "usr/include" ]
     [ "${libxml2.dev}/include/libxml2" "usr/include/libxml2" ]
   ];
