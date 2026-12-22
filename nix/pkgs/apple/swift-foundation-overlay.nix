@@ -4,6 +4,7 @@
 { stdenv
 , lib
 , fetchFromGitHub
+, fetchurl
 , patch
 , swiftToolchain
 , nativeLd
@@ -36,6 +37,27 @@ let
     sparseCheckout = [ "stdlib/public/Darwin" "stdlib/public/SwiftShims" ];
     hash = "sha256-9hXo8I4QAGWJ4ZXIfBtTExQ9+IBmVxeKuyC6guDW9t0=";
   };
+  # SortDescriptor, the string and key path comparators and the localized string predicate, which macOS's Foundation has
+  # and swift-foundation keeps in FoundationInternationalization beside ICU: built here in the form the Objective-C
+  # Foundation takes, comparing by NSString
+  sortSrcs = [
+    (fetchurl {
+      url = "https://raw.githubusercontent.com/swiftlang/swift-foundation/swift-6.4.4-RELEASE/Sources/FoundationInternationalization/String/SortDescriptor.swift";
+      hash = "sha256-vdWK0/rjmcupRvANYTZodMUhsoYEEYoDYddPQOMolI8=";
+    })
+    (fetchurl {
+      url = "https://raw.githubusercontent.com/swiftlang/swift-foundation/swift-6.4.4-RELEASE/Sources/FoundationInternationalization/String/String+SortComparator.swift";
+      hash = "sha256-aODJhcAe+61XCCSk3GWXuONLj00ChxjJ8xxggm/w+U0=";
+    })
+    (fetchurl {
+      url = "https://raw.githubusercontent.com/swiftlang/swift-foundation/swift-6.4.4-RELEASE/Sources/FoundationInternationalization/String/KeyPathComparator.swift";
+      hash = "sha256-Nwo/Ufpg8h8vCiB5Rz0AJvB3MF3ge+TtLbGZ1GTu7W0=";
+    })
+    (fetchurl {
+      url = "https://raw.githubusercontent.com/swiftlang/swift-foundation/swift-6.4.4-RELEASE/Sources/FoundationInternationalization/Predicate/LocalizedString.swift";
+      hash = "sha256-xUMx79GNiME9TXL2SH/ZmQhMBb+KYd/avgtlqSgyEIw=";
+    })
+  ];
 in
 stdenv.mkDerivation {
   pname = "puredarwin-swift-foundation-overlay";
@@ -86,6 +108,10 @@ stdenv.mkDerivation {
     sed -i -E -e "s/\\bURLSession(DataTask)?\\b/NSURLSession\\1/g; s/\\bURLResponse\\b/NSURLResponse/g; s/with: p\\.request,/with: p.request as NSURLRequest,/" $FO/Publishers+URLSession.swift
     (cd $FO && patch -p1 < ${foundationSrc}/swift-5.4.3-foundation.patch)
     cp ${foundationSrc}/*.swift ${foundationSrc}/*.m $FO/
+    for f in ${lib.concatStringsSep " " sortSrcs}; do
+      sed 's/FOUNDATION_FRAMEWORK/true/' $f > $FO/$(stripHash $f)
+    done
+    (cd $FO && patch -p1 < ${foundationSrc}/swift-foundation-sort.patch)
     mkdir -p $W/core/include
 
     export ARCH=${arch} SWIFTC=${swiftToolchain}/bin/swiftc CLANG=${swiftToolchain}/bin/clang
@@ -100,8 +126,9 @@ stdenv.mkDerivation {
     # Locale and TimeZone on CoreFoundation, replacing the hooks FoundationEssentials leaves for ICU
     sh ${overlaySrc}/build-overlay.sh PDFoundationCF "$(ls ${foundationSrc}/CF/*.swift ${foundationSrc}/CF/*.m | tr '\n' ' ')" \
       -package-name SwiftFoundation $COMBINE_ARGS -Xfrontend -disable-availability-checking -I $STAGE/_FoundationCShims -framework Foundation -framework CoreFoundation
+    # the sort comparators use FoundationEssentials' package interface, as FoundationInternationalization does.
     # CGFloat, which Foundation bridges to NSNumber, lives in the CoreFoundation overlay, whose descriptor is hidden below macOS 14: dyld finds it by name
-    FOUNDATION_ARGS="$COMBINE_ARGS -Xfrontend -disable-availability-checking -I $STAGE/_FoundationCShims -framework Foundation -framework CoreFoundation -Xlinker -U -Xlinker _\$s12CoreGraphics7CGFloatVMn"
+    FOUNDATION_ARGS="$COMBINE_ARGS -package-name SwiftFoundation -Xfrontend -disable-availability-checking -I $STAGE/_FoundationCShims -framework Foundation -framework CoreFoundation -Xlinker -U -Xlinker _\$s12CoreGraphics7CGFloatVMn"
     UNDERLYING=1 sh ${overlaySrc}/build-overlay.sh Foundation "$(ls $FO/*.swift $FO/*.m | tr '\n' ' ')" $FOUNDATION_ARGS
 
     # apps built against macOS bind the members of the Essentials value types (URL, Data, Date and the like) as if Foundation declared the type,
