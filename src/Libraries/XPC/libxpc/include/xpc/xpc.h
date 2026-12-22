@@ -42,8 +42,11 @@ __BEGIN_DECLS
 typedef const struct _xpc_type_s *xpc_type_t;
 
 #ifdef __BLOCKS__
-// Receives a message or an error object
+// Receives a message or an error object, never NULL, as on macOS, so that Swift
+// passes it as a non-optional value
+OS_ASSUME_NONNULL_BEGIN
 typedef void (^xpc_handler_t)(xpc_object_t object);
+OS_ASSUME_NONNULL_END
 #endif
 
 // Receives each new peer connection a service listener accepts
