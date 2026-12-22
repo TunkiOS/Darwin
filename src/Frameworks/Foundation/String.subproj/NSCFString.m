@@ -399,6 +399,12 @@ extern int __CFConstantStringClassReference[];
                                                kCFCompareLocalized | kCFCompareCaseInsensitive);
 }
 
+- (NSComparisonResult)localizedStandardCompare:(NSString *)string {
+    PD_REQUIRE_STRING(string);
+    return (NSComparisonResult)CFStringCompare((CFStringRef)self, (CFStringRef)string,
+                                               kCFCompareLocalized | kCFCompareCaseInsensitive | kCFCompareNumerically);
+}
+
 /* Expands range to whole lines, the way the text system expects: back to the
  * start of the line containing range.location, forward past the terminator
  * that ends the line containing its last character. */
