@@ -2168,6 +2168,7 @@ _y0
 _y0f
 _y1
 _y1f
+_link_addr
 _link_ntoa
 _timegm
 _dispatch_barrier_sync
