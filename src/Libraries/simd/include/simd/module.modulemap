@@ -1,0 +1,5 @@
+// simd as a module, for Swift's import simd, whose overlay re-exports it
+module simd [system] [extern_c] {
+  header "simd.h"
+  export *
+}
