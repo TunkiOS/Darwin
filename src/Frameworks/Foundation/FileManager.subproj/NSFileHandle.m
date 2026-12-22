@@ -296,6 +296,25 @@ NSString *const NSFileHandleDataAvailableNotification =
     }
 }
 
+- (BOOL)closeAndReturnError:(NSError **)error {
+    int failure = 0;
+    @synchronized (self) {
+        if (_fd >= 0) {
+            if (close(_fd) != 0) {
+                failure = errno;
+            }
+            _fd = -1;
+        }
+    }
+    if (failure != 0) {
+        if (error) {
+            *error = [NSError errorWithDomain:NSPOSIXErrorDomain code:failure userInfo:nil];
+        }
+        return NO;
+    }
+    return YES;
+}
+
 
 /* Returns whatever can be read without blocking further; for a regular file
  * that is the rest of the file. */
