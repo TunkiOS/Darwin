@@ -33,9 +33,10 @@ NS_ASSUME_NONNULL_BEGIN
                   ascending:(BOOL)ascending
                    selector:(SEL)selector;
 
-- (NSString *)key;
-- (BOOL)ascending;
-- (SEL)selector;
+// properties, as Swift sees them on macOS: a descriptor made from a Swift SortDescriptor may have no key or selector
+@property (nullable, readonly, copy) NSString *key;
+@property (readonly) BOOL ascending;
+@property (nullable, readonly) SEL selector;
 
 - (NSSortDescriptor *)reversedSortDescriptor;
 - (NSComparisonResult)compareObject:(id)first toObject:(id)second;
