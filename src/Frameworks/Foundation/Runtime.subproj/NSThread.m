@@ -74,6 +74,7 @@ static void *startDetachedThread(void *context) {
 
     _dictionary = [NSMutableDictionary new];
     _sharedDictionary = [NSMutableDictionary new];
+    _qualityOfService = NSQualityOfServiceDefault;
     return self;
 }
 
