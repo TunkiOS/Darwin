@@ -3,8 +3,9 @@
 //
 // The firmware stops the display before the kernel but leaves the power domain, the display clocks
 // and the dsi pll and phy running at the panel's own rate. So this only powers the panel, sends its
-// start-up commands, points one dma pipe at a buffer and starts the timing engine. Register values
-// and their order are those recorded while the panel was brought up on the same board.
+// start-up commands, points one dma pipe at a buffer, starts the timing engine and gives the kernel
+// text console the picture. Register values and their order are those recorded while the panel was
+// brought up on the same board.
 
 #include <linux/kernel.h>
 #include <linux/io.h>
@@ -17,6 +18,8 @@
 #include "pd_msm_panel7180.h"
 
 extern int pdos_bootarg_int(const char *name, int def);
+// pd_msm_bootfb.cpp
+extern void pd_msm_sideways_console(void *base, uint32_t width, uint32_t height, uint32_t pitch);
 
 #define WIDTH           1200
 #define HEIGHT          2000
@@ -351,25 +354,6 @@ scanout_start(u32 address)
     readl(mdp + INTF);
 }
 
-// eight bars, a white frame, and a red square at the scanout origin to tell the orientation
-static void
-draw(u32 *pixels)
-{
-    static const u32 bars[8] = {
-        0xffffff, 0xffff00, 0x00ffff, 0x00ff00, 0xff00ff, 0xff0000, 0x0000ff, 0x202020,
-    };
-    for (u32 y = 0; y < HEIGHT; y++)
-        for (u32 x = 0; x < WIDTH; x++) {
-            u32 c = bars[y * 8 / HEIGHT];
-            if (x < 6 || y < 6 || x >= WIDTH - 6 || y >= HEIGHT - 6)
-                c = 0xffffff;
-            if (x < 150 && y < 150)
-                c = 0xff0000;
-            pixels[y * WIDTH + x] = c;
-        }
-    wmb();
-}
-
 static void
 light(struct work_struct *work)
 {
@@ -398,7 +382,8 @@ light(struct work_struct *work)
             tlmm != NULL, pixels != NULL, sCmd != NULL);
         return;
     }
-    draw(pixels);
+    for (u32 i = 0; i < WIDTH * HEIGHT; i++)
+        writel(0, pixels + i);
     if (smmu_open() != 0) {
         snprintf(sResult, sizeof(sResult), "no smmu stream");
         return;
@@ -408,6 +393,7 @@ light(struct work_struct *work)
     if (panel_start() != 0)
         return;
     scanout_start((u32)PICTURE_PHYS);
+    pd_msm_sideways_console(pixels, HEIGHT, WIDTH, PITCH);
     backlight();
 }
 
