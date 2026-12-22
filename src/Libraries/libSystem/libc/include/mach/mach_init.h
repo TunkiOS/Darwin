@@ -64,7 +64,14 @@
 
 #include <sys/cdefs.h>
 
-/* for builds whose sys/cdefs.h predates the Swift concurrency attributes */
+/* Swift reads the variable as nonisolated(unsafe), where sys/cdefs.h does not say so */
+#ifndef __swift_nonisolated_unsafe
+#if defined(__has_attribute)
+#if __has_attribute(__swift_attr__)
+#define __swift_nonisolated_unsafe __attribute__((__swift_attr__("nonisolated(unsafe)")))
+#endif
+#endif
+#endif
 #ifndef __swift_nonisolated_unsafe
 #define __swift_nonisolated_unsafe
 #endif
