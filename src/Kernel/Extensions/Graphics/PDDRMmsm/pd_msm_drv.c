@@ -618,6 +618,7 @@ pd_msm_init(void)
 	pd_msm_gcc8917_register();
     pd_msm_gpucc8280_register();
     pd_msm_gpucc7180_register();
+    pd_msm_disp7180_start();
 	return (platform_driver_register(&pd_msm_platform_driver));
 }
 module_init(pd_msm_init);
