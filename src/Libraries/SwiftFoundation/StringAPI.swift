@@ -31,6 +31,15 @@ extension String {
 extension StringProtocol {
 	var _ns: NSString { String(self) as NSString }
 
+	// Unicode normalization forms D and C, by NSString's CoreFoundation normalization
+	public var decomposedStringWithCanonicalMapping: String {
+		return _ns.decomposedStringWithCanonicalMapping as String
+	}
+
+	public var precomposedStringWithCanonicalMapping: String {
+		return _ns.precomposedStringWithCanonicalMapping as String
+	}
+
 	public func canBeConverted(to encoding: String.Encoding) -> Bool {
 		switch encoding {
 		case .utf8, .utf16, .unicode, .utf16BigEndian, .utf16LittleEndian, .utf32, .utf32BigEndian, .utf32LittleEndian: return true
