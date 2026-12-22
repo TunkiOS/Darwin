@@ -1,0 +1,5 @@
+// IOKit's user-space interface as a module, for Swift's import IOKit
+framework module IOKit [system] [extern_c] {
+  umbrella header "IOKitLib.h"
+  export *
+}
