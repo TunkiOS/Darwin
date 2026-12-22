@@ -3,6 +3,8 @@
 @_exported import Foundation
 
 extension Data {
+	// FoundationEssentials' Data.WritingOptions wins a bare .atomic
+	@_disfavoredOverload
 	public func write(to url: URL, options: NSDataWritingOptions) throws {
 		try write(to: url, options: Data.WritingOptions(rawValue: options.rawValue))
 	}
