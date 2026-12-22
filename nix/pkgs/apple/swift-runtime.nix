@@ -65,6 +65,12 @@ let
     hash = "sha256-VE1UopUWcep6JX3H//mQLCaoKUdBB9eba3fGVpaOGGQ=";
   };
 
+  # the IOKit overlay, last carried by 5.2: the IOReturn codes that are C macros, as Swift values
+  swiftIokitOverlay = fetchurl {
+    url = "https://raw.githubusercontent.com/swiftlang/swift/swift-5.2.5-RELEASE/stdlib/public/Darwin/IOKit/IOReturn.swift";
+    hash = "sha256-oODhrmqYQ0VSp/1sgO+H35Xn3TjzyvHPa144UCg9JSI=";
+  };
+
   # TunkiOS/frameworks' changes to the runtime sources: the prespecializations and _StringGuts accessors
   # the SDKs' Swift interface declares, and the fallback for a libdispatch without dispatch_async_swift_job
   runtimePatches = [
@@ -243,9 +249,9 @@ stdenv.mkDerivation {
       ${swiftXpcOverlay} > $W/XPC.swift
     $B XPC "$W/XPC.swift"
 
-    # IOKit's overlay re-exports its C module, as on macOS
-    echo '@_exported import IOKit' > $W/IOKit.swift
-    $B IOKit "$W/IOKit.swift"
+    # IOKit's overlay re-exports its C module, as on macOS, with the IOReturn codes
+    cp ${swiftIokitOverlay} $W/IOReturn.swift
+    $B IOKit "$W/IOReturn.swift"
     for m in ${lib.concatStringsSep " " placeholders}; do
       echo '// placeholder overlay, exports the force-load symbol only' > $W/$m.swift
       $B $m "$W/$m.swift"
