@@ -54,6 +54,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)synchronizeFile;
 - (void)closeFile;
+/* Closes the descriptor, reporting a failed close as a POSIX error; Swift calls it close() */
+- (BOOL)closeAndReturnError:(NSError * _Nullable * _Nullable)error;
 
 /* Posts NSFileHandleDataAvailableNotification on the run loop that registered
  * the wait, once the descriptor has something to read. */
