@@ -1823,6 +1823,7 @@ _lgammal
 _lgammal_r
 _libdispatch_init
 _link
+_link_addr
 _link_ntoa
 _linkat
 _lio_listio
