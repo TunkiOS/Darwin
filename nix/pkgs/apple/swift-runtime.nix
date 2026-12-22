@@ -75,7 +75,7 @@ let
   # strong /usr/lib/swift dependencies of real apps that only need to exist for now
   placeholders = [
     "AVFoundation" "CoreAudio" "CoreImage" "CoreMIDI" "CoreMedia" "DataDetection"
-    "IOKit" "Metal" "OSLog" "QuartzCore" "_Builtin_float" "_math"
+    "Metal" "OSLog" "QuartzCore" "_Builtin_float" "_math"
     "_signal" "_stdio" "_time" "simd" "sys_time" "unistd"
   ];
 in
@@ -243,6 +243,9 @@ stdenv.mkDerivation {
       ${swiftXpcOverlay} > $W/XPC.swift
     $B XPC "$W/XPC.swift"
 
+    # IOKit's overlay re-exports its C module, as on macOS
+    echo '@_exported import IOKit' > $W/IOKit.swift
+    $B IOKit "$W/IOKit.swift"
     for m in ${lib.concatStringsSep " " placeholders}; do
       echo '// placeholder overlay, exports the force-load symbol only' > $W/$m.swift
       $B $m "$W/$m.swift"
