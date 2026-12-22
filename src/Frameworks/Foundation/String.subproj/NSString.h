@@ -158,6 +158,8 @@ typedef NS_OPTIONS(NSUInteger, NSStringEnumerationOptions) {
                         range:(NSRange)range;
 - (NSComparisonResult)localizedCompare:(NSString *)other;
 - (NSComparisonResult)localizedCaseInsensitiveCompare:(NSString *)other;
+// the Finder's ordering: localized, case-insensitive, numbers by value
+- (NSComparisonResult)localizedStandardCompare:(NSString *)string;
 - (nullable NSData *)dataUsingEncoding:(NSStringEncoding)encoding;
 - (nullable NSData *)dataUsingEncoding:(NSStringEncoding)encoding allowLossyConversion:(BOOL)lossy;
 - (nullable instancetype)initWithData:(NSData *)data encoding:(NSStringEncoding)encoding;
