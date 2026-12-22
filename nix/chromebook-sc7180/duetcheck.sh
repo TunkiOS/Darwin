@@ -1,0 +1,44 @@
+#!/bin/sh
+# duetcheck.sh - the SC7180 Chromebook's boot check. With pdduetcheck=1 among the boot-args it reports the
+# system and its GPU on the console, which on this board is the DRAM log, then reboots, so the system in
+# the other kernel slot can read the report back. Without it, it does nothing.
+# Copyright (c) 2026 The PureDarwin Project, SPDX-License-Identifier: MPL-2.0 OR BSD-2-Clause OR MIT
+case " $(sysctl -n kern.bootargs 2>/dev/null) " in
+*" pdduetcheck=1 "*) ;;
+*) exit 0 ;;
+esac
+
+# a copy on the root as well, flushed after each step, for when a reset loses the DRAM log
+log=/var/log/duetcheck.log
+: > "$log"
+say() { echo "duetcheck: [$(date +%s)] $*" | tee -a "$log"; sync; }
+# each step gets a minute, so a hung GPU test still ends in the reboot that hands the log back
+run() {
+    say "\$ $*"
+    if command -v timeout >/dev/null 2>&1; then timeout 60 "$@"; else "$@"; fi > /tmp/duetcheck.out 2>&1
+    rc=$?
+    tee -a "$log" < /tmp/duetcheck.out
+    say "exit $rc"
+}
+
+say "start"
+# launchd's other jobs first
+sleep 5
+run sw_vers
+run uname -a
+run mount
+run ls -l /dev/dri
+run /usr/sbin/pdgltri
+for icd in /usr/share/vulkan/icd.d/freedreno_icd.*.json; do
+    [ -e "$icd" ] || continue
+    export VK_DRIVER_FILES="$icd"
+done
+run /usr/bin/vulkaninfo --summary
+run /usr/bin/pdvktri
+# last, and in the background: one of its waits can hang in the kernel, past timeout's signals
+say "\$ /usr/sbin/msmsync /dev/dri/renderD128 100 (background)"
+/usr/sbin/msmsync /dev/dri/renderD128 100 > /var/log/msmsync.log 2>&1 &
+sleep 20
+sync
+say "done, rebooting"
+reboot
