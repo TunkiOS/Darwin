@@ -236,8 +236,11 @@ stdenv.mkDerivation {
       $D/CoreGraphics/CGFloat.swift.gyb > $W/CGFloat.swift.gyb
     $B CoreFoundation "$D/CoreFoundation/CoreFoundation.swift $W/CGFloat.swift.gyb" -framework CoreFoundation
     # libxpc has no _xpc_event_key_name or _xpc_type_activity, so XPC_EVENT_KEY_NAME
-    # and XPC_TYPE_ACTIVITY stay out
-    sed -e '/XPC_EVENT_KEY_NAME/d' -e '/var XPC_TYPE_ACTIVITY/,/^}/d' ${swiftXpcOverlay} > $W/XPC.swift
+    # and XPC_TYPE_ACTIVITY stay out. Its shims are imported for its implementation only,
+    # as Dispatch's are, so the modules that import XPC do not need them
+    sed -e '/XPC_EVENT_KEY_NAME/d' -e '/var XPC_TYPE_ACTIVITY/,/^}/d' \
+      -e 's/^import _SwiftXPCOverlayShims$/@_implementationOnly import _SwiftXPCOverlayShims/' \
+      ${swiftXpcOverlay} > $W/XPC.swift
     $B XPC "$W/XPC.swift"
 
     for m in ${lib.concatStringsSep " " placeholders}; do
