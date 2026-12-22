@@ -8,8 +8,16 @@
 # which it picks the one whose compatible names the board. No UART is reachable without a debug cable,
 # so the console is xnu-loader's DRAM log in the firmware's ramoops region, which survives the warm
 # reset back into the other slot. A hang ends in that reset by the APSS watchdog.
+#
+# Given rootUUID, the partition carries no ramdisk: the kernel mounts the root filesystem with that UUID
+# from a USB stick instead, as an image built with the same rootUUID lays it out (image-arm64-sc7180-wormdingler).
 # Copyright (c) 2026 The PureDarwin Project, SPDX-License-Identifier: MPL-2.0 OR BSD-2-Clause OR MIT
-{ lib, pkgs, kc, arm64CrossToolchain, xnu-loader }:
+{ lib, pkgs, kc, arm64CrossToolchain, xnu-loader
+, rootUUID ? null
+# boot-args after the common ones, the root's and the GPU's
+, extraBootArgs ? "pdmsm=1 pdmsmtest=1"
+, name ? "puredarwin-sc7180-wormdingler"
+}:
 let
   # the firmware's ramoops region (/reserved-memory/ramoops, 1 MiB): its first half holds two oops
   # records Linux only rewrites the 12-byte headers of, where the log's 8 copies sit
@@ -18,7 +26,8 @@ let
   wdt = "0x17c10000";
   wdtBark = "32";
 
-  bootArgs = "-v debug=0x2000a keepsyms=1 serial=3 -nogzalloc_mode no_interrupt_masked_debug=1 rd=md0 pdmsm=1 pdmsmtest=1";
+  rootArg = if rootUUID == null then "rd=md0" else "boot-uuid=${lib.toUpper rootUUID}";
+  bootArgs = "-v debug=0x2000a keepsyms=1 serial=3 -nogzalloc_mode no_interrupt_masked_debug=1 ${rootArg} ${extraBootArgs}";
 
   # the GPU microcode, from linux-firmware (LICENSE.qcom, redistributable)
   linuxFirmware = name: hash: pkgs.fetchurl {
@@ -28,6 +37,20 @@ let
   sqe = linuxFirmware "qcom/a630_sqe.fw" "sha256-HCG1J9kYNIfMVQ2ruz9D5VXfWpd6Rhk0/GHwY1qaqQw=";
   gmu = linuxFirmware "qcom/a630_gmu.bin" "sha256-2o2bGx9cGgsxHzJWcJO0go88gAMd2ENfkawTxmThc6Y=";
 in rec {
+  # the microcode where the GPU driver looks for it, for the ramdisk and for a full root
+  firmware = pkgs.runCommand "puredarwin-sc7180-gpu-firmware" { } ''
+    mkdir -p $out/Library/Firmware/qcom
+    cp ${sqe} $out/Library/Firmware/qcom/a630_sqe.fw
+    cp ${gmu} $out/Library/Firmware/qcom/a630_gmu.bin
+  '';
+
+  # a full root's boot check, run by launchd when pdduetcheck=1 is set (chromebook-sc7180/duetcheck.sh)
+  checkJob = pkgs.runCommand "puredarwin-sc7180-duetcheck" { } ''
+    install -Dm755 ${./chromebook-sc7180/duetcheck.sh} $out/usr/local/libexec/duetcheck.sh
+    install -Dm644 ${./chromebook-sc7180/org.puredarwin.duetcheck.plist} \
+      $out/System/Library/LaunchDaemons/org.puredarwin.duetcheck.plist
+  '';
+
   # the ramdisk's /sbin/launchd: opens the GPU's render node, prints what it reports, then reboots
   init = pkgs.runCommand "puredarwin-sc7180-gpuinit" { } ''
     mkdir -p $out/sbin
@@ -38,11 +61,11 @@ in rec {
   ramdisk = pkgs.runCommand "puredarwin-sc7180-ramdisk" {
     nativeBuildInputs = [ pkgs.e2fsprogs pkgs.fakeroot pkgs.gzip ];
   } ''
-    mkdir -p root/sbin root/dev root/tmp root/etc root/private/var/empty root/Library/Firmware/qcom
+    mkdir -p root/sbin root/dev root/tmp root/etc root/private/var/empty
     cp ${init}/sbin/launchd root/sbin/launchd
     chmod 755 root/sbin/launchd
-    cp ${sqe} root/Library/Firmware/qcom/a630_sqe.fw
-    cp ${gmu} root/Library/Firmware/qcom/a630_gmu.bin
+    cp -r ${firmware}/Library root/Library
+    chmod -R u+w root/Library
     fakeroot bash -c 'chown -R 0:0 root && mke2fs -q -F -t ext4 -b 4096 -O ^orphan_file -L darwin-ramdisk -d root ramdisk.img 2048'
     mkdir -p $out
     gzip -9n < ramdisk.img > $out/ramdisk.img.gz
@@ -52,8 +75,8 @@ in rec {
     mkdir -p root/EFI/BOOT $out
     cp ${kc}/kernel root/EFI/BOOT/kernel
     printf '%s' ${lib.escapeShellArg bootArgs} > root/EFI/BOOT/boot-args.txt
-    cp ${ramdisk}/ramdisk.img.gz root/ramdisk.img.gz
-    (cd root && find EFI ramdisk.img.gz | sort | cpio -o -H newc --reproducible --quiet) > $out/initrd.cpio
+    ${lib.optionalString (rootUUID == null) "cp ${ramdisk}/ramdisk.img.gz root/ramdisk.img.gz"}
+    (cd root && find . -mindepth 1 | sed 's|^\./||' | sort | cpio -o -H newc --reproducible --quiet) > $out/initrd.cpio
   '';
 
   loader = pkgs.pkgsCross.aarch64-multiplatform.callPackage "${xnu-loader}/kernel/arm64.nix" {
@@ -82,8 +105,11 @@ in rec {
         src/arm64/qcom/sc7180-trogdor-wormdingler-$b.dts > $TMPDIR/$b.dts
       dtc -q -I dts -O dtb -o $out/sc7180-trogdor-wormdingler-$b.dtb $TMPDIR/$b.dts
       # iokit reads an interrupt specifier's first cell as the GIC INTID, so the GPU's
-      # <GIC_SPI 300 IRQ_TYPE_LEVEL_HIGH> starts with its INTID, 32 + 300, instead
+      # <GIC_SPI 300 IRQ_TYPE_LEVEL_HIGH> starts with its INTID, 32 + 300, instead. Left as it is, a
+      # specifier names INTID 0, an SGI: the USB controller's, <GIC_SPI 133 ...>, put its handler there,
+      # and none of its interrupts arrived
       fdtput -t i $out/sc7180-trogdor-wormdingler-$b.dtb /soc@0/gpu@5000000 interrupts 332 0 4
+      fdtput -t i $out/sc7180-trogdor-wormdingler-$b.dtb /soc@0/usb@a6f8800/usb@a600000 interrupts 165 0 4
     done
   '';
 
@@ -110,15 +136,15 @@ in rec {
   '';
 
   # the kernel partition, signed with the developer keys a board in developer mode accepts
-  kpart = pkgs.runCommand "puredarwin-sc7180-wormdingler-kpart" { nativeBuildInputs = [ pkgs.vboot_reference ]; } ''
+  kpart = pkgs.runCommand "${name}-kpart" { nativeBuildInputs = [ pkgs.vboot_reference ]; } ''
     echo "puredarwin" > cmdline
     dd if=/dev/zero of=bootloader.bin bs=512 count=1 status=none
     keys=${pkgs.vboot_reference}/share/vboot/devkeys
     mkdir -p $out
-    vbutil_kernel --pack $out/puredarwin-sc7180-wormdingler.kpart --version 1 --vmlinuz ${fit}/image.fit --arch arm64 \
+    vbutil_kernel --pack $out/${name}.kpart --version 1 --vmlinuz ${fit}/image.fit --arch arm64 \
       --keyblock $keys/kernel.keyblock --signprivate $keys/kernel_data_key.vbprivk \
       --config cmdline --bootloader bootloader.bin
-    size=$(stat -c %s $out/puredarwin-sc7180-wormdingler.kpart)
+    size=$(stat -c %s $out/${name}.kpart)
     echo "kpart: $size bytes"
     if [ $size -gt 33554432 ]; then echo "kpart is larger than the 32 MiB kernel slot" >&2; exit 1; fi
   '';
