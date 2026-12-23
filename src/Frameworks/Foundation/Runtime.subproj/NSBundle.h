@@ -49,28 +49,28 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSDictionary *)localizedInfoDictionary;
 + (nullable NSBundle *)bundleWithIdentifier:(NSString *)identifier;
 
-- (nullable NSURL *)URLForResource:(NSString *)name withExtension:(NSString *)extension subdirectory:(NSString *)subpath
-             localization:(NSString *)localizationName;
+- (nullable NSURL *)URLForResource:(nullable NSString *)name withExtension:(nullable NSString *)extension subdirectory:(nullable NSString *)subpath
+             localization:(nullable NSString *)localizationName;
 @property (readonly, copy) NSArray *localizations;
 @property (readonly, copy) NSArray *preferredLocalizations;
 + (NSArray *)preferredLocalizationsFromArray:(NSArray *)localizationsArray;
 + (NSArray *)preferredLocalizationsFromArray:(NSArray *)localizationsArray
                                           forPreferences:(NSArray *)preferencesArray;
-- (nullable NSString *)pathForResource:(NSString *)name ofType:(NSString *)extension;
-- (nullable NSURL *)URLForResource:(NSString *)name withExtension:(NSString *)extension;
-- (nullable NSURL *)URLForResource:(NSString *)name
-            withExtension:(NSString *)extension
-             subdirectory:(NSString *)subpath;
+- (nullable NSString *)pathForResource:(nullable NSString *)name ofType:(nullable NSString *)extension;
+- (nullable NSURL *)URLForResource:(nullable NSString *)name withExtension:(nullable NSString *)extension;
+- (nullable NSURL *)URLForResource:(nullable NSString *)name
+            withExtension:(nullable NSString *)extension
+             subdirectory:(nullable NSString *)subpath;
 
 - (NSString *)localizedStringForKey:(NSString *)key
                               value:(NSString *)value
                               table:(nullable NSString *)tableName;
-- (nullable NSString *)pathForResource:(NSString *)name
-                       ofType:(NSString *)extension
-                  inDirectory:(NSString *)subpath;
-- (nullable NSString *)pathForResource:(NSString *)name ofType:(NSString *)extension inDirectory:(NSString *)subpath forLocalization:(NSString *)localizationName;
-- (NSArray *)pathsForResourcesOfType:(NSString *)extension
-                         inDirectory:(NSString *)subpath;
+- (nullable NSString *)pathForResource:(nullable NSString *)name
+                       ofType:(nullable NSString *)extension
+                  inDirectory:(nullable NSString *)subpath;
+- (nullable NSString *)pathForResource:(nullable NSString *)name ofType:(nullable NSString *)extension inDirectory:(nullable NSString *)subpath forLocalization:(nullable NSString *)localizationName;
+- (NSArray *)pathsForResourcesOfType:(nullable NSString *)extension
+                         inDirectory:(nullable NSString *)subpath;
 - (nullable NSArray *)URLsForResourcesWithExtension:(nullable NSString *)extension subdirectory:(nullable NSString *)subpath;
 - (BOOL)load;
 - (BOOL)loadAndReturnError:(NSError * _Nullable * _Nullable)error;
