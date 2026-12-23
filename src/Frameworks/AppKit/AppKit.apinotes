@@ -1,0 +1,163 @@
+---
+Name: AppKit
+Classes:
+- Name: NSResponder
+  Methods:
+  - Selector: 'performKeyEquivalent:'
+    MethodKind: Instance
+    SwiftName: 'performKeyEquivalent(with:)'
+  - Selector: 'flagsChanged:'
+    MethodKind: Instance
+    SwiftName: 'flagsChanged(with:)'
+  - Selector: 'keyUp:'
+    MethodKind: Instance
+    SwiftName: 'keyUp(with:)'
+  - Selector: 'keyDown:'
+    MethodKind: Instance
+    SwiftName: 'keyDown(with:)'
+  - Selector: 'cursorUpdate:'
+    MethodKind: Instance
+    SwiftName: 'cursorUpdate(with:)'
+  - Selector: 'scrollWheel:'
+    MethodKind: Instance
+    SwiftName: 'scrollWheel(with:)'
+  - Selector: 'magnifyWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'magnify(with:)'
+  - Selector: 'rotateWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'rotate(with:)'
+  - Selector: 'swipeWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'swipe(with:)'
+  - Selector: 'beginGestureWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'beginGesture(with:)'
+  - Selector: 'endGestureWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'endGesture(with:)'
+  - Selector: 'smartMagnifyWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'smartMagnify(with:)'
+  - Selector: 'pressureChangeWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'pressureChange(with:)'
+  - Selector: 'tabletPoint:'
+    MethodKind: Instance
+    SwiftName: 'tabletPoint(with:)'
+  - Selector: 'tabletProximity:'
+    MethodKind: Instance
+    SwiftName: 'tabletProximity(with:)'
+  - Selector: 'quickLookWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'quickLook(with:)'
+  - Selector: 'touchesBeganWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'touchesBegan(with:)'
+  - Selector: 'touchesMovedWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'touchesMoved(with:)'
+  - Selector: 'touchesEndedWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'touchesEnded(with:)'
+  - Selector: 'touchesCancelledWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'touchesCancelled(with:)'
+  - Selector: 'mouseUp:'
+    MethodKind: Instance
+    SwiftName: 'mouseUp(with:)'
+  - Selector: 'mouseDown:'
+    MethodKind: Instance
+    SwiftName: 'mouseDown(with:)'
+  - Selector: 'mouseMoved:'
+    MethodKind: Instance
+    SwiftName: 'mouseMoved(with:)'
+  - Selector: 'mouseEntered:'
+    MethodKind: Instance
+    SwiftName: 'mouseEntered(with:)'
+  - Selector: 'mouseExited:'
+    MethodKind: Instance
+    SwiftName: 'mouseExited(with:)'
+  - Selector: 'mouseDragged:'
+    MethodKind: Instance
+    SwiftName: 'mouseDragged(with:)'
+  - Selector: 'rightMouseUp:'
+    MethodKind: Instance
+    SwiftName: 'rightMouseUp(with:)'
+  - Selector: 'rightMouseDown:'
+    MethodKind: Instance
+    SwiftName: 'rightMouseDown(with:)'
+  - Selector: 'rightMouseDragged:'
+    MethodKind: Instance
+    SwiftName: 'rightMouseDragged(with:)'
+  - Selector: 'otherMouseUp:'
+    MethodKind: Instance
+    SwiftName: 'otherMouseUp(with:)'
+  - Selector: 'otherMouseDown:'
+    MethodKind: Instance
+    SwiftName: 'otherMouseDown(with:)'
+  - Selector: 'otherMouseDragged:'
+    MethodKind: Instance
+    SwiftName: 'otherMouseDragged(with:)'
+- Name: NSView
+  Methods:
+  - Selector: 'performKeyEquivalent:'
+    MethodKind: Instance
+    SwiftName: 'performKeyEquivalent(with:)'
+  - Selector: 'autoscroll:'
+    MethodKind: Instance
+    SwiftName: 'autoscroll(with:)'
+  - Selector: 'displayLinkWithTarget:selector:'
+    MethodKind: Instance
+    SwiftName: 'displayLink(target:selector:)'
+- Name: NSWindow
+  Methods:
+  - Selector: 'keyDown:'
+    MethodKind: Instance
+    SwiftName: 'keyDown(with:)'
+  - Selector: 'performWindowDragWithEvent:'
+    MethodKind: Instance
+    SwiftName: 'performDrag(with:)'
+Tags:
+- Name: NSViewLayerContentsPlacement
+  SwiftName: NSView.LayerContentsPlacement
+- Name: NSViewLayerContentsRedrawPolicy
+  SwiftName: NSView.LayerContentsRedrawPolicy
+- Name: NSTrackingAreaOptions
+  SwiftName: NSTrackingArea.Options
+- Name: NSBackgroundStyle
+  SwiftName: NSView.BackgroundStyle
+- Name: NSEventType
+  SwiftName: NSEvent.EventType
+- Name: NSEventMask
+  SwiftName: NSEvent.EventTypeMask
+- Name: NSEventModifierFlags
+  SwiftName: NSEvent.ModifierFlags
+- Name: NSWindowNumberListOptions
+  SwiftName: NSWindow.NumberListOptions
+- Name: NSWindowBackingLocation
+  SwiftName: NSWindow.BackingLocation
+- Name: NSWindowCollectionBehavior
+  SwiftName: NSWindow.CollectionBehavior
+- Name: NSWindowSharingType
+  SwiftName: NSWindow.SharingType
+- Name: NSSelectionDirection
+  SwiftName: NSWindow.SelectionDirection
+- Name: NSPathStyle
+  SwiftName: NSPathControl.Style
+- Name: NSCorrectionIndicatorType
+  SwiftName: NSSpellChecker.CorrectionIndicatorType
+- Name: NSCorrectionResponse
+  SwiftName: NSSpellChecker.CorrectionResponse
+- Name: NSTableViewSelectionHighlightStyle
+  SwiftName: NSTableView.SelectionHighlightStyle
+- Name: NSStringDrawingOptions
+  SwiftName: NSString.DrawingOptions
+- Name: NSPrintPanelOptions
+  SwiftName: NSPrintPanel.Options
+- Name: NSSegmentStyle
+  SwiftName: NSSegmentedControl.Style
+- Name: NSColorType
+  SwiftName: NSColor.ColorType
+- Name: NSImageSymbolScale
+  SwiftName: NSImage.SymbolScale
