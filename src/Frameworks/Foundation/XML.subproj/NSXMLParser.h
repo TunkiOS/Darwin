@@ -34,7 +34,7 @@ FOUNDATION_EXPORT NSString *const NSXMLParserErrorDomain;
 @property BOOL shouldResolveExternalEntities;
 
 /* parses the whole document, calling the delegate as it goes: NO when it stops at an error or is aborted */
-- (BOOL)parse;
+- (BOOL)parse NS_SWIFT_NAME(parse());
 - (void)abortParsing;
 
 @property (nullable, readonly, copy) NSError *parserError;
