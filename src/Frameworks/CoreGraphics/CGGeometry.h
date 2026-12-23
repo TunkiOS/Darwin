@@ -13,6 +13,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <CoreFoundation/CFCGTypes.h>
 #include <stdbool.h>
 #include <math.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 COREGRAPHICS_EXPORT const CGRect CGRectZero;
 COREGRAPHICS_EXPORT const CGRect CGRectNull;
@@ -127,7 +128,9 @@ static inline bool CGRectIsNull(CGRect rect) {
 
 COREGRAPHICS_EXPORT CGRect CGRectUnion(CGRect a, CGRect b);
 
+CF_IMPLICIT_BRIDGING_DISABLED
 #include <CoreFoundation/CFDictionary.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 COREGRAPHICS_EXPORT CFDictionaryRef CGRectCreateDictionaryRepresentation(CGRect rect);
 COREGRAPHICS_EXPORT CFDictionaryRef CGPointCreateDictionaryRepresentation(CGPoint point);
 COREGRAPHICS_EXPORT bool CGPointMakeWithDictionaryRepresentation(CFDictionaryRef dict, CGPoint *point);
@@ -136,6 +139,8 @@ COREGRAPHICS_EXPORT bool CGSizeMakeWithDictionaryRepresentation(CFDictionaryRef 
 COREGRAPHICS_EXPORT bool CGRectMakeWithDictionaryRepresentation(CFDictionaryRef dict, CGRect *rect);
 COREGRAPHICS_EXPORT CGRect CGRectIntersection(CGRect a, CGRect b);
 COREGRAPHICS_EXPORT CGRect CGRectIntegral(CGRect rect);
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 static inline bool CGRectContainsRect(CGRect a, CGRect b) {
     return (CGRectGetMinX(b) >= CGRectGetMinX(a) &&
