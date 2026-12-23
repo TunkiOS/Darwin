@@ -1,34 +1,63 @@
 #import <QuartzCore/CAAnimation.h>
-#import <QuartzCore/CATransaction.h>
-#import "NSRaise.h"
+#import <Foundation/NSString.h>
+#import <Foundation/NSValue.h>
 
 @implementation CAAnimation
 
-+animation {
++(instancetype)animation {
    return [[[self alloc] init] autorelease];
 }
 
++(id)defaultValueForKey:(NSString *)key {
+   if([key isEqualToString:@"speed"])
+    return [NSNumber numberWithFloat:1];
+   if([key isEqualToString:@"removedOnCompletion"])
+    return [NSNumber numberWithBool:YES];
+   if([key isEqualToString:@"fillMode"])
+    return kCAFillModeRemoved;
+   return nil;
+}
+
+// no duration, which a layer reads as its transaction's, played once at normal speed, then removed
 -init {
-   _duration=[CATransaction animationDuration];
-   _timingFunction=[[CATransaction animationTimingFunction] retain];
+   if((self=[super init])==nil)
+    return nil;
+   _removedOnCompletion=YES;
+   _fillMode=[kCAFillModeRemoved copy];
+   _speed=1;
    return self;
 }
 
 -(void)dealloc {
+   [_delegate release];
    [_timingFunction release];
+   [_fillMode release];
    [super dealloc];
 }
 
+// a new animation of the same class with the same settings; subclasses copy theirs over it
 -copyWithZone:(NSZone *)zone {
-   NSUnimplementedMethod();
-   return nil;
+   CAAnimation *copy=[[[self class] allocWithZone:zone] init];
+
+   [copy setDelegate:_delegate];
+   [copy setRemovedOnCompletion:_removedOnCompletion];
+   [copy setTimingFunction:_timingFunction];
+   [copy setAutoreverses:_autoreverses];
+   [copy setBeginTime:_beginTime];
+   [copy setDuration:_duration];
+   [copy setFillMode:_fillMode];
+   [copy setRepeatCount:_repeatCount];
+   [copy setRepeatDuration:_repeatDuration];
+   [copy setSpeed:_speed];
+   [copy setTimeOffset:_timeOffset];
+   return copy;
 }
 
--delegate {
+-(id<CAAnimationDelegate>)delegate {
    return _delegate;
 }
 
--(void)setDelegate:object {
+-(void)setDelegate:(id<CAAnimationDelegate>)object {
    object=[object retain];
    [_delegate release];
    _delegate=object;
@@ -76,12 +105,13 @@
    _duration=value;
 }
 
--(NSString *)fillMode {
+-(CAMediaTimingFillMode)fillMode {
    return _fillMode;
 }
 
--(void)setFillMode:(NSString *)value {
-   value=[value copy];
+// nil is the default, removed
+-(void)setFillMode:(CAMediaTimingFillMode)value {
+   value=[(value!=nil ? value : kCAFillModeRemoved) copy];
    [_fillMode release];
    _fillMode=value;
 }
