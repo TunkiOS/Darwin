@@ -46,10 +46,7 @@ if [ -x /usr/libexec/argon-session ]; then
     run tail -n 40 /var/log/argon.log
     dmesg > /var/log/duetdmesg.txt 2>&1
 fi
-# last, and in the background: one of its waits can hang in the kernel, past timeout's signals
-say "\$ /usr/sbin/msmsync /dev/dri/renderD128 100 (background)"
-/usr/sbin/msmsync /dev/dri/renderD128 100 > /var/log/msmsync.log 2>&1 &
-sleep 20
+run /usr/sbin/msmsync /dev/dri/renderD128 100
 sync
 say "done, rebooting"
 reboot
