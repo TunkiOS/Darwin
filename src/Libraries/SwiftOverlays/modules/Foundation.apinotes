@@ -21,6 +21,10 @@ Classes:
   SwiftBridge: Swift.Error
 - Name: NSBundle
   SwiftName: Bundle
+  Methods:
+  - Selector: 'pathsForResourcesOfType:inDirectory:'
+    MethodKind: Instance
+    SwiftName: 'paths(forResourcesOfType:inDirectory:)'
 - Name: NSNotificationCenter
   SwiftName: NotificationCenter
 - Name: NSUserDefaults
@@ -33,6 +37,8 @@ Classes:
   SwiftName: Timer
 - Name: NSDateFormatter
   SwiftName: DateFormatter
+- Name: NSFileWrapper
+  SwiftName: FileWrapper
 - Name: NSNumberFormatter
   SwiftName: NumberFormatter
 - Name: NSFormatter
@@ -98,6 +104,12 @@ Tags:
   SwiftName: NSString.CompareOptions
 - Name: NSStringEnumerationOptions
   SwiftName: NSString.EnumerationOptions
+- Name: NSDateFormatterStyle
+  SwiftName: DateFormatter.Style
+- Name: NSFileWrapperReadingOptions
+  SwiftName: FileWrapper.ReadingOptions
+- Name: NSFileWrapperWritingOptions
+  SwiftName: FileWrapper.WritingOptions
 - Name: NSTimeZoneNameStyle
   SwiftName: NSTimeZone.NameStyle
 - Name: NSLocaleLanguageDirection
