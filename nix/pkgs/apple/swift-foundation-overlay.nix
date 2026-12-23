@@ -126,9 +126,8 @@ stdenv.mkDerivation {
     # Locale and TimeZone on CoreFoundation, replacing the hooks FoundationEssentials leaves for ICU
     sh ${overlaySrc}/build-overlay.sh PDFoundationCF "$(ls ${foundationSrc}/CF/*.swift ${foundationSrc}/CF/*.m | tr '\n' ' ')" \
       -package-name SwiftFoundation $COMBINE_ARGS -Xfrontend -disable-availability-checking -I $STAGE/_FoundationCShims -framework Foundation -framework CoreFoundation
-    # the sort comparators use FoundationEssentials' package interface, as FoundationInternationalization does.
     # CGFloat, which Foundation bridges to NSNumber, lives in the CoreFoundation overlay, whose descriptor is hidden below macOS 14: dyld finds it by name
-    FOUNDATION_ARGS="$COMBINE_ARGS -package-name SwiftFoundation -Xfrontend -disable-availability-checking -I $STAGE/_FoundationCShims -framework Foundation -framework CoreFoundation -Xlinker -U -Xlinker _\$s12CoreGraphics7CGFloatVMn"
+    FOUNDATION_ARGS="$COMBINE_ARGS -Xfrontend -disable-availability-checking -I $STAGE/_FoundationCShims -framework Foundation -framework CoreFoundation -Xlinker -U -Xlinker _\$s12CoreGraphics7CGFloatVMn"
     UNDERLYING=1 sh ${overlaySrc}/build-overlay.sh Foundation "$(ls $FO/*.swift $FO/*.m | tr '\n' ' ')" $FOUNDATION_ARGS
 
     # apps built against macOS bind the members of the Essentials value types (URL, Data, Date and the like) as if Foundation declared the type,
