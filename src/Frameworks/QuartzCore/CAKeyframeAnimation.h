@@ -3,11 +3,18 @@
 #import <QuartzCore/CABasicAnimation.h>
 #import <CoreGraphics/CoreGraphics.h>
 
-extern NSString *const kCAAnimationLinear;
-extern NSString *const kCAAnimationDiscrete;
-extern NSString *const kCAAnimationPaced;
-extern NSString *const kCAAnimationCubic;
-extern NSString *const kCAAnimationCubicPaced;
+@class NSArray<ObjectType>, NSNumber, CAMediaTimingFunction;
+
+NS_ASSUME_NONNULL_BEGIN
+
+// how the animation moves from one value to the next
+typedef NSString *CAAnimationCalculationMode NS_TYPED_ENUM;
+
+CA_EXPORT CAAnimationCalculationMode const kCAAnimationLinear;
+CA_EXPORT CAAnimationCalculationMode const kCAAnimationDiscrete;
+CA_EXPORT CAAnimationCalculationMode const kCAAnimationPaced;
+CA_EXPORT CAAnimationCalculationMode const kCAAnimationCubic;
+CA_EXPORT CAAnimationCalculationMode const kCAAnimationCubicPaced;
 
 @interface CAKeyframeAnimation : CAPropertyAnimation {
     NSArray *_values;
@@ -17,10 +24,13 @@ extern NSString *const kCAAnimationCubicPaced;
     NSString *_calculationMode;
 }
 
-@property(copy) NSArray *values;
-@property CGPathRef path;
-@property(copy) NSArray *keyTimes;
-@property(copy) NSArray *timingFunctions;
-@property(copy) NSString *calculationMode;
+@property(nullable, copy) NSArray *values;
+@property(nullable) CGPathRef path;
+// ascending fractions of the duration, one for each value
+@property(nullable, copy) NSArray<NSNumber *> *keyTimes;
+@property(nullable, copy) NSArray<CAMediaTimingFunction *> *timingFunctions;
+@property(copy) CAAnimationCalculationMode calculationMode;
 
 @end
+
+NS_ASSUME_NONNULL_END
