@@ -196,6 +196,8 @@ stdenv.mkDerivation {
     mkdir -p "$frameworkDir/Versions/A/Headers" "$frameworkDir/Versions/A/Resources"
     cp AppKit "$frameworkDir/Versions/A/AppKit"
     cp staged/AppKit/*.h "$frameworkDir/Versions/A/Headers/"
+    # the names Swift gives AppKit's API, read by clang when Swift imports the module
+    cp "$src/AppKit.apinotes" "$frameworkDir/Versions/A/Headers/"
     cp Info.plist "$frameworkDir/Versions/A/Resources/" || true
 
     # The control artwork AppKit draws with is found through
