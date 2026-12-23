@@ -192,3 +192,15 @@ extension NSNumber {
 	public convenience init(value: Double) { self.init(double: value) }
 	public convenience init(value: Bool) { self.init(bool: value) }
 }
+
+// the fixed-width readings Swift gives NSNumber on macOS, over PD's C-typed accessors
+extension NSNumber {
+	public var int8Value: Int8 { charValue }
+	public var uint8Value: UInt8 { unsignedCharValue }
+	public var int16Value: Int16 { shortValue }
+	public var uint16Value: UInt16 { unsignedShortValue }
+	public var int32Value: Int32 { intValue }
+	public var uint32Value: UInt32 { unsignedIntValue }
+	public var int64Value: Int64 { longLongValue }
+	public var uint64Value: UInt64 { unsignedLongLongValue }
+}
