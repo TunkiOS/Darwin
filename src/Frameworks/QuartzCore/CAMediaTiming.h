@@ -1,5 +1,18 @@
+#import <Foundation/NSObjCRuntime.h>
 #import <QuartzCore/CABase.h>
 #import <CoreFoundation/CoreFoundation.h>
+
+@class NSString;
+
+NS_ASSUME_NONNULL_BEGIN
+
+// what an animation shows outside its active time
+typedef NSString *CAMediaTimingFillMode NS_TYPED_ENUM;
+
+CA_EXPORT CAMediaTimingFillMode const kCAFillModeForwards NS_SWIFT_NAME(CAMediaTimingFillMode.forwards);
+CA_EXPORT CAMediaTimingFillMode const kCAFillModeBackwards NS_SWIFT_NAME(CAMediaTimingFillMode.backwards);
+CA_EXPORT CAMediaTimingFillMode const kCAFillModeBoth NS_SWIFT_NAME(CAMediaTimingFillMode.both);
+CA_EXPORT CAMediaTimingFillMode const kCAFillModeRemoved NS_SWIFT_NAME(CAMediaTimingFillMode.removed);
 
 @protocol CAMediaTiming
 
@@ -9,7 +22,7 @@
 
 @property CFTimeInterval duration;
 
-@property(copy) NSString *fillMode;
+@property(copy) CAMediaTimingFillMode fillMode;
 
 @property float repeatCount;
 
@@ -20,3 +33,5 @@
 @property CFTimeInterval timeOffset;
 
 @end
+
+NS_ASSUME_NONNULL_END
