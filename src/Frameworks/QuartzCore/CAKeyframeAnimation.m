@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // CAKeyframeAnimation, a property animation through a list of values
 #import <QuartzCore/CAKeyframeAnimation.h>
+#import <Foundation/NSArray.h>
+#import <Foundation/NSString.h>
 
 NSString *const kCAAnimationLinear = @"linear";
 NSString *const kCAAnimationDiscrete = @"discrete";
@@ -10,6 +12,19 @@ NSString *const kCAAnimationCubicPaced = @"cubicPaced";
 
 @implementation CAKeyframeAnimation
 
++(id)defaultValueForKey:(NSString *)key {
+   if([key isEqualToString:@"calculationMode"])
+    return kCAAnimationLinear;
+   return [super defaultValueForKey:key];
+}
+
+-init {
+   if((self=[super init])==nil)
+    return nil;
+   _calculationMode=[kCAAnimationLinear copy];
+   return self;
+}
+
 -(void)dealloc {
    [_values release];
    CGPathRelease(_path);
@@ -17,6 +32,17 @@ NSString *const kCAAnimationCubicPaced = @"cubicPaced";
    [_timingFunctions release];
    [_calculationMode release];
    [super dealloc];
+}
+
+-copyWithZone:(NSZone *)zone {
+   CAKeyframeAnimation *copy=[super copyWithZone:zone];
+
+   [copy setValues:_values];
+   [copy setPath:_path];
+   [copy setKeyTimes:_keyTimes];
+   [copy setTimingFunctions:_timingFunctions];
+   [copy setCalculationMode:_calculationMode];
+   return copy;
 }
 
 -(NSArray *)values { return _values; }
@@ -31,7 +57,12 @@ NSString *const kCAAnimationCubicPaced = @"cubicPaced";
 -(NSArray *)timingFunctions { return _timingFunctions; }
 -(void)setTimingFunctions:(NSArray *)value { value=[value copy]; [_timingFunctions release]; _timingFunctions=value; }
 
--(NSString *)calculationMode { return _calculationMode ? _calculationMode : kCAAnimationLinear; }
--(void)setCalculationMode:(NSString *)value { value=[value copy]; [_calculationMode release]; _calculationMode=value; }
+-(CAAnimationCalculationMode)calculationMode { return _calculationMode; }
+// nil is the default, linear
+-(void)setCalculationMode:(CAAnimationCalculationMode)value {
+   value=[(value!=nil ? value : kCAAnimationLinear) copy];
+   [_calculationMode release];
+   _calculationMode=value;
+}
 
 @end
