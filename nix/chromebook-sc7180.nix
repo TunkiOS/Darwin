@@ -110,6 +110,7 @@ in rec {
       # and none of its interrupts arrived
       fdtput -t i $out/sc7180-trogdor-wormdingler-$b.dtb /soc@0/gpu@5000000 interrupts 332 0 4
       fdtput -t i $out/sc7180-trogdor-wormdingler-$b.dtb /soc@0/usb@a6f8800/usb@a600000 interrupts 165 0 4
+      fdtput -t i $out/sc7180-trogdor-wormdingler-$b.dtb /soc@0/geniqup@8c0000/i2c@890000 interrupts 637 0 4
     done
   '';
 
