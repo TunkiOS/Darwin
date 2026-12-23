@@ -106,3 +106,15 @@ if [ -f xpc/xpc.h ]; then
     echo "}"
   } > xpc/module.modulemap
 fi
+
+# _time.h names its clocks with enumerators spelled _CLOCK_* and macros for the plain names, which Swift does not
+# take in: as on macOS, the enumerators carry the plain names into Swift
+{
+  echo "---"
+  echo "Name: Darwin"
+  echo "Enumerators:"
+  for c in REALTIME MONOTONIC MONOTONIC_RAW MONOTONIC_RAW_APPROX UPTIME_RAW UPTIME_RAW_APPROX PROCESS_CPUTIME_ID THREAD_CPUTIME_ID; do
+    echo "- Name: _CLOCK_$c"
+    echo "  SwiftName: CLOCK_$c"
+  done
+} > Darwin.apinotes
