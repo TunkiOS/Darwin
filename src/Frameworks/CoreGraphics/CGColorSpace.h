@@ -8,18 +8,19 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 #import <CoreGraphics/CGGeometry.h>
 #import <CoreFoundation/CFString.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef struct CGColorSpace *CGColorSpaceRef;
 
-typedef enum {
+typedef CF_ENUM(int32_t, CGColorRenderingIntent) {
     kCGRenderingIntentDefault,
     kCGRenderingIntentAbsoluteColorimetric,
     kCGRenderingIntentRelativeColorimetric,
     kCGRenderingIntentSaturation,
     kCGRenderingIntentPerceptual,
-} CGColorRenderingIntent;
+};
 
-typedef enum {
+typedef CF_ENUM(int32_t, CGColorSpaceModel) {
     kCGColorSpaceModelUnknown = -1,
     kCGColorSpaceModelMonochrome,
     kCGColorSpaceModelRGB,
@@ -28,7 +29,7 @@ typedef enum {
     kCGColorSpaceModelDeviceN,
     kCGColorSpaceModelIndexed,
     kCGColorSpaceModelPattern,
-} CGColorSpaceModel;
+};
 
 COREGRAPHICS_EXPORT CGColorSpaceRef CGColorSpaceRetain(CGColorSpaceRef colorSpace);
 COREGRAPHICS_EXPORT void CGColorSpaceRelease(CGColorSpaceRef colorSpace);
@@ -70,9 +71,13 @@ COREGRAPHICS_EXPORT const CFStringRef kCGColorSpaceITUR_2100_PQ;
 // the name a space was made with (CGColorSpaceCreateWithName), NULL for the device spaces
 COREGRAPHICS_EXPORT CFStringRef CGColorSpaceGetName(CGColorSpaceRef space);
 COREGRAPHICS_EXPORT CFStringRef CGColorSpaceCopyName(CGColorSpaceRef space);
+CF_IMPLICIT_BRIDGING_DISABLED
 #import <CoreGraphics/CGDataProvider.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 COREGRAPHICS_EXPORT CGColorSpaceRef CGColorSpaceCreateICCBased(size_t nComponents, const CGFloat *range, CGDataProviderRef profile, CGColorSpaceRef alternate);
 COREGRAPHICS_EXPORT CFPropertyListRef CGColorSpaceCopyPropertyList(CGColorSpaceRef space);
 
 COREGRAPHICS_EXPORT CGColorSpaceModel CGColorSpaceGetModel(CGColorSpaceRef self);
 COREGRAPHICS_EXPORT size_t CGColorSpaceGetNumberOfComponents(CGColorSpaceRef self);
+
+CF_IMPLICIT_BRIDGING_DISABLED
