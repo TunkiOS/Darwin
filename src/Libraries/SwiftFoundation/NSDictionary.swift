@@ -9,10 +9,24 @@ extension NSDictionary : ExpressibleByDictionaryLiteral {
   }
 }
 
-// the header takes id<NSCopying> keys, Swift keys are any bridged value
+// Swift keys are any bridged value, as on macOS; the mutable dictionary's subscript sets and, with nil, removes.
+// They're Objective-C members under their own selectors, so the mutable one can override the other
 extension NSDictionary {
-  public subscript(key: Any) -> Any? {
-    return self.object(forKey: key as AnyObject)
+  @objc public subscript(key: Any) -> Any? {
+    @objc(_pd_objectForKeyedSubscript:) get { return self.object(forKey: key as AnyObject) }
+  }
+}
+
+extension NSMutableDictionary {
+  @objc public override subscript(key: Any) -> Any? {
+    @objc(_pd_objectForKeyedSubscript:) get { return self.object(forKey: key as AnyObject) }
+    @objc(_pd_setObject:forKeyedSubscript:) set {
+      if let newValue {
+        self.setObject(newValue, forKey: key as AnyObject)
+      } else {
+        self.removeObject(forKey: key as AnyObject)
+      }
+    }
   }
 }
 
