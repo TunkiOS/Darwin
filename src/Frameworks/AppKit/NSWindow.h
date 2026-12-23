@@ -82,18 +82,16 @@ typedef NS_OPTIONS(NSUInteger, NSWindowOcclusionState) {
     NSWindowOcclusionStateVisible = 1UL << 1,
 };
 
-enum {
+typedef NS_OPTIONS(NSUInteger, NSWindowNumberListOptions) {
     NSWindowNumberListAllApplications = 0x01,
     NSWindowNumberListAllSpaces = 0x10
 };
-typedef NSUInteger NSWindowNumberListOptions;
 
-enum {
+typedef NS_ENUM(NSUInteger, NSWindowBackingLocation) {
     NSWindowBackingLocationDefault = 0x00,
     NSWindowBackingLocationVideoMemory = 0x01,
     NSWindowBackingLocationMainMemory = 0x02
 };
-typedef NSUInteger NSWindowBackingLocation;
 
 // the levels themselves, what CGWindowLevelForKey returns, so apps built against Apple's SDK agree with ours
 typedef NSInteger NSWindowLevel NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(NSWindow.Level);
@@ -110,7 +108,7 @@ static const NSWindowLevel NSModalPanelWindowLevel NS_SWIFT_NAME(NSWindow.Level.
 static const NSWindowLevel NSPopUpMenuWindowLevel NS_SWIFT_NAME(NSWindow.Level.popUpMenu) = 101;
 static const NSWindowLevel NSScreenSaverWindowLevel NS_SWIFT_NAME(NSWindow.Level.screenSaver) = 1000;
 
-enum {
+typedef NS_OPTIONS(NSUInteger, NSWindowCollectionBehavior) {
     NSWindowCollectionBehaviorDefault = 0x00,
     NSWindowCollectionBehaviorCanJoinAllSpaces = 0x01,
     NSWindowCollectionBehaviorMoveToActiveSpace = 0x02,
@@ -128,17 +126,14 @@ enum {
     NSWindowCollectionBehaviorAuxiliary = 1 << 17,
     NSWindowCollectionBehaviorCanJoinAllApplications = 1 << 18,
 };
-typedef NSUInteger NSWindowCollectionBehavior;
 
-enum {
+typedef NS_ENUM(NSUInteger, NSWindowSharingType) {
     NSWindowSharingNone = 0x00,
     NSWindowSharingReadOnly = 0x01,
     NSWindowSharingReadWrite = 0x02
 };
-typedef NSUInteger NSWindowSharingType;
 
-typedef int NSSelectionDirection;
-enum {
+typedef NS_ENUM(int, NSSelectionDirection) {
     NSDirectSelection = 0,
     NSSelectingNext = 1,
     NSSelectingPrevious = 2
