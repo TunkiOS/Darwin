@@ -103,7 +103,7 @@ APPKIT_EXPORT NSString *const NSImageHintUserInterfaceLayoutDirection;
 
 @interface NSImage (ModernDrawing)
 + (NSImage *)imageWithSize:(NSSize)size flipped:(BOOL)flipped drawingHandler:(BOOL (^)(NSRect dstRect))drawingHandler;
-- (CGImageRef)CGImageForProposedRect:(NSRect *)proposedDestRect context:(NSGraphicsContext *)context hints:(NSDictionary *)hints;
+- (nullable CGImageRef)CGImageForProposedRect:(nullable NSRect *)proposedDestRect context:(nullable NSGraphicsContext *)context hints:(nullable NSDictionary *)hints CF_RETURNS_NOT_RETAINED;
 @end
 
 @interface NSWindow (ModernWindow)
