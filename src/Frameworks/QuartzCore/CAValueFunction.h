@@ -1,26 +1,32 @@
 #import <Foundation/NSObject.h>
 #import <QuartzCore/CABase.h>
 
-CA_EXPORT NSString *const kCAValueFunctionTranslate;
-CA_EXPORT NSString *const kCAValueFunctionTranslateX;
-CA_EXPORT NSString *const kCAValueFunctionTranslateY;
-CA_EXPORT NSString *const kCAValueFunctionTranslateZ;
+@class NSString;
 
-CA_EXPORT NSString *const kCAValueFunctionScale;
-CA_EXPORT NSString *const kCAValueFunctionScaleX;
-CA_EXPORT NSString *const kCAValueFunctionScaleY;
-CA_EXPORT NSString *const kCAValueFunctionScaleZ;
+NS_ASSUME_NONNULL_BEGIN
 
-CA_EXPORT NSString *const kCAValueFunctionRotateX;
-CA_EXPORT NSString *const kCAValueFunctionRotateY;
-CA_EXPORT NSString *const kCAValueFunctionRotateZ;
+typedef NSString *CAValueFunctionName NS_TYPED_ENUM;
+
+CA_EXPORT CAValueFunctionName const kCAValueFunctionTranslate;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionTranslateX;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionTranslateY;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionTranslateZ;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionScale;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionScaleX;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionScaleY;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionScaleZ;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionRotateX;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionRotateY;
+CA_EXPORT CAValueFunctionName const kCAValueFunctionRotateZ;
 
 @interface CAValueFunction : NSObject {
     NSString *_name;
 }
 
-+ functionWithName:(NSString *)name;
++ (nullable instancetype)functionWithName:(CAValueFunctionName)name;
 
-@property(readonly) NSString *name;
+@property(readonly) CAValueFunctionName name;
 
 @end
+
+NS_ASSUME_NONNULL_END
