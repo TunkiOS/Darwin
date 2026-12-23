@@ -4,4 +4,18 @@ framework module IOKit [system] [extern_c] {
   // the shared-memory queues a kernel driver fills for its user client
   header "IODataQueueClient.h"
   export *
+
+  // the power sources: batteries and power adapters, for import IOKit.ps
+  explicit module ps {
+    header "ps/IOPowerSources.h"
+    header "ps/IOPSKeys.h"
+    export *
+  }
+
+  // power management: assertions, sleep and wake, for import IOKit.pwr_mgt
+  explicit module pwr_mgt {
+    header "pwr_mgt/IOPMLib.h"
+    header "pwr_mgt/IOPMKeys.h"
+    export *
+  }
 }
