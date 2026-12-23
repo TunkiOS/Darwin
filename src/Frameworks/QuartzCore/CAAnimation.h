@@ -3,17 +3,10 @@
 #import <QuartzCore/CAMediaTiming.h>
 #import <QuartzCore/CAAction.h>
 
-@class CAMediaTimingFunction;
+@class NSString, CAMediaTimingFunction;
+@protocol CAAnimationDelegate;
 
-CA_EXPORT NSString *const kCATransitionFade;
-CA_EXPORT NSString *const kCATransitionMoveIn;
-CA_EXPORT NSString *const kCATransitionPush;
-CA_EXPORT NSString *const kCATransitionReveal;
-
-CA_EXPORT NSString *const kCATransitionFromLeft;
-CA_EXPORT NSString *const kCATransitionFromRight;
-CA_EXPORT NSString *const kCATransitionFromTop;
-CA_EXPORT NSString *const kCATransitionFromBottom;
+NS_ASSUME_NONNULL_BEGIN
 
 @interface CAAnimation : NSObject <NSCopying, CAMediaTiming, CAAction> {
     id _delegate;
@@ -29,22 +22,27 @@ CA_EXPORT NSString *const kCATransitionFromBottom;
     CFTimeInterval _timeOffset;
 }
 
-+ animation;
++ (instancetype)animation;
 
-@property(retain) id delegate;
+// the value a setting has before it is set, nil for none
++ (nullable id)defaultValueForKey:(NSString *)key;
 
+// the animation keeps its delegate
+@property(nullable, strong) id <CAAnimationDelegate> delegate;
 @property(getter=isRemovedOnCompletion) BOOL removedOnCompletion;
-
-@property(retain) CAMediaTimingFunction *timingFunction;
+@property(nullable, strong) CAMediaTimingFunction *timingFunction;
 
 @end
 
-@interface NSObject (CAAnimationDelegate)
-- (void)animationDidStart:(CAAnimation *)animation;
-- (void)animationDidStop:(CAAnimation *)animation finished:(BOOL)finished;
+@protocol CAAnimationDelegate <NSObject>
+@optional
+- (void)animationDidStart:(CAAnimation *)anim;
+- (void)animationDidStop:(CAAnimation *)anim finished:(BOOL)flag;
 @end
 
+NS_ASSUME_NONNULL_END
+
+// the animations made directly from CAAnimation; CAPropertyAnimation brings in its own
 #import <QuartzCore/CAPropertyAnimation.h>
-#import <QuartzCore/CABasicAnimation.h>
 #import <QuartzCore/CATransition.h>
 #import <QuartzCore/CAAnimationGroup.h>
