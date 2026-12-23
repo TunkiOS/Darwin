@@ -16,7 +16,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 NS_ASSUME_NONNULL_BEGIN
 
 
-enum {
+typedef NS_OPTIONS(NSUInteger, NSTrackingAreaOptions) {
     NSTrackingMouseEnteredAndExited = (1 << 0),
     NSTrackingMouseMoved = (1 << 1),
     NSTrackingCursorUpdate = (1 << 2),
@@ -30,8 +30,6 @@ enum {
     NSTrackingInVisibleRect = (1 << 9),
     NSTrackingEnabledDuringMouseDrag = (1 << 10),
 };
-
-typedef NSUInteger NSTrackingAreaOptions;
 
 @interface NSTrackingArea : NSObject {
     NSRect _rect;
@@ -55,12 +53,13 @@ typedef NSUInteger NSTrackingAreaOptions;
 }
 
 // Apple documented
-- (id)initWithRect:(NSRect)rect options:(NSTrackingAreaOptions)options owner:(id)owner userInfo:(NSDictionary *)userInfo;
+- (instancetype)initWithRect:(NSRect)rect options:(NSTrackingAreaOptions)options owner:(nullable id)owner userInfo:(nullable NSDictionary *)userInfo;
 
 - (NSRect)rect;
 - (NSTrackingAreaOptions)options;
-- (id)owner;
-- (NSDictionary *)userInfo;
+// weak for Swift, as on macOS, where the owner is an object that may be nil
+@property(nullable, readonly, weak) id owner;
+- (nullable NSDictionary *)userInfo;
 
 // undocumented
 - (id)_initWithRect:(NSRect)rect options:(NSTrackingAreaOptions)options owner:(id)owner userData:(void *)userData retainUserData:(BOOL)retainUserData isToolTip:(BOOL)isToolTip isLegacy:(BOOL)legacy;
