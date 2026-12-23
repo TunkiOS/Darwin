@@ -5,6 +5,7 @@ typedef struct O2ImageDestination *CGImageDestinationRef;
 #import <CoreGraphics/CGImageSource.h>
 #import <CoreGraphics/CGDataConsumer.h>
 #import <CoreFoundation/CFURL.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 COREGRAPHICS_EXPORT const CFStringRef kCGImageDestinationLossyCompressionQuality;
 COREGRAPHICS_EXPORT const CFStringRef kCGImageDestinationBackgroundColor;
@@ -24,3 +25,5 @@ COREGRAPHICS_EXPORT void CGImageDestinationAddImage(CGImageDestinationRef self, 
 COREGRAPHICS_EXPORT void CGImageDestinationAddImageFromSource(CGImageDestinationRef self, CGImageSourceRef imageSource, size_t index, CFDictionaryRef properties);
 
 COREGRAPHICS_EXPORT bool CGImageDestinationFinalize(CGImageDestinationRef self);
+
+CF_IMPLICIT_BRIDGING_DISABLED
