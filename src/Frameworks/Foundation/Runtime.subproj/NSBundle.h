@@ -69,9 +69,9 @@ NS_ASSUME_NONNULL_BEGIN
                        ofType:(nullable NSString *)extension
                   inDirectory:(nullable NSString *)subpath;
 - (nullable NSString *)pathForResource:(nullable NSString *)name ofType:(nullable NSString *)extension inDirectory:(nullable NSString *)subpath forLocalization:(nullable NSString *)localizationName;
-- (NSArray *)pathsForResourcesOfType:(nullable NSString *)extension
+- (NSArray<NSString *> *)pathsForResourcesOfType:(nullable NSString *)extension
                          inDirectory:(nullable NSString *)subpath;
-- (nullable NSArray *)URLsForResourcesWithExtension:(nullable NSString *)extension subdirectory:(nullable NSString *)subpath;
+- (nullable NSArray<NSURL *> *)URLsForResourcesWithExtension:(nullable NSString *)extension subdirectory:(nullable NSString *)subpath;
 - (BOOL)load;
 - (BOOL)loadAndReturnError:(NSError * _Nullable * _Nullable)error;
 - (BOOL)isLoaded;
