@@ -17,17 +17,22 @@
 NS_ASSUME_NONNULL_BEGIN
 
 
-typedef NS_ENUM(NSUInteger, NSPropertyListMutabilityOptions) {
+// the Swift names are those of macOS: PropertyListSerialization.MutabilityOptions, .PropertyListFormat, .ReadOptions
+// and .WriteOptions, the formats .openStep, .xml and .binary
+typedef NS_OPTIONS(NSUInteger, NSPropertyListMutabilityOptions) {
     NSPropertyListImmutable = 0,
     NSPropertyListMutableContainers = 1,
     NSPropertyListMutableContainersAndLeaves = 2,
-};
+} NS_SWIFT_NAME(PropertyListSerialization.MutabilityOptions);
 
 typedef NS_ENUM(NSUInteger, NSPropertyListFormat) {
-    NSPropertyListOpenStepFormat = 1,
-    NSPropertyListXMLFormat_v1_0 = 100,
-    NSPropertyListBinaryFormat_v1_0 = 200,
-};
+    NSPropertyListOpenStepFormat NS_SWIFT_NAME(openStep) = 1,
+    NSPropertyListXMLFormat_v1_0 NS_SWIFT_NAME(xml) = 100,
+    NSPropertyListBinaryFormat_v1_0 NS_SWIFT_NAME(binary) = 200,
+} NS_SWIFT_NAME(PropertyListSerialization.PropertyListFormat);
+
+typedef NSPropertyListMutabilityOptions NSPropertyListReadOptions NS_SWIFT_NAME(PropertyListSerialization.ReadOptions);
+typedef NSUInteger NSPropertyListWriteOptions NS_SWIFT_NAME(PropertyListSerialization.WriteOptions);
 
 @interface NSPropertyListSerialization : NSObject
 + (BOOL)propertyList:(id)plist isValidForFormat:(NSPropertyListFormat)format;
@@ -42,14 +47,16 @@ typedef NS_ENUM(NSUInteger, NSPropertyListFormat) {
                 errorDescription:(NSString **)errorString;
 
 + (nullable id)propertyListWithData:(NSData *)data
-                   options:(NSPropertyListMutabilityOptions)options
-                    format:(NSPropertyListFormat *)format
-                     error:(NSError * _Nullable * _Nullable)error;
+                   options:(NSPropertyListReadOptions)options
+                    format:(nullable NSPropertyListFormat *)format
+                     error:(NSError * _Nullable * _Nullable)error
+    NS_SWIFT_NAME(propertyList(from:options:format:));
 
 + (nullable NSData *)dataWithPropertyList:(id)plist
                           format:(NSPropertyListFormat)format
-                         options:(NSUInteger)options
-                           error:(NSError * _Nullable * _Nullable)error;
+                         options:(NSPropertyListWriteOptions)options
+                           error:(NSError * _Nullable * _Nullable)error
+    NS_SWIFT_NAME(data(fromPropertyList:format:options:));
 
 @end
 
