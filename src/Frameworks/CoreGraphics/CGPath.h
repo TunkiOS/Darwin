@@ -9,6 +9,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <CoreGraphics/CoreGraphicsExport.h>
 #import <CoreGraphics/CGGeometry.h>
 #import <CoreGraphics/CGAffineTransform.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef enum {
     kCGPathElementMoveToPoint,
@@ -64,3 +65,5 @@ COREGRAPHICS_EXPORT void CGPathAddRoundedRect(CGMutablePathRef self, const CGAff
 COREGRAPHICS_EXPORT CGPathRef CGPathCreateWithRoundedRect(CGRect rect, CGFloat cornerWidth, CGFloat cornerHeight, const CGAffineTransform *transform);
 
 COREGRAPHICS_EXPORT void CGPathAddPath(CGMutablePathRef self, const CGAffineTransform *xform, CGPathRef other);
+
+CF_IMPLICIT_BRIDGING_DISABLED
