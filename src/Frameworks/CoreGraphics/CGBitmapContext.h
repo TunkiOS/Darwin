@@ -12,7 +12,8 @@ CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef void (*CGBitmapContextReleaseDataCallback)(void *userInfo, void *data);
 
-COREGRAPHICS_EXPORT CGContextRef CGBitmapContextCreate(void *data, size_t width, size_t height, size_t bitsPerComponent, size_t bytesPerRow, CGColorSpaceRef colorSpace, CGBitmapInfo bitmapInfo);
+// the bitmap info is a plain number, as callers combine an alpha info with bitmap info flags
+COREGRAPHICS_EXPORT CGContextRef CGBitmapContextCreate(void *data, size_t width, size_t height, size_t bitsPerComponent, size_t bytesPerRow, CGColorSpaceRef colorSpace, uint32_t bitmapInfo);
 COREGRAPHICS_EXPORT CGContextRef CGBitmapContextCreateWithData(void *data, size_t width, size_t height, size_t bitsPerComponent, size_t bytesPerRow, CGColorSpaceRef colorSpace, CGBitmapInfo bitmapInfo, CGBitmapContextReleaseDataCallback releaseCallback, void *releaseInfo);
 
 COREGRAPHICS_EXPORT void *CGBitmapContextGetData(CGContextRef self);
