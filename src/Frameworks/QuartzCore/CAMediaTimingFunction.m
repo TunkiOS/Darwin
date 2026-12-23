@@ -2,15 +2,17 @@
 #import <Foundation/NSString.h>
 #import "NSRaise.h"
 
-NSString * const kCAMediaTimingFunctionLinear=@"kCAMediaTimingFunctionLinear";
-NSString * const kCAMediaTimingFunctionEaseIn=@"kCAMediaTimingFunctionEaseIn";
-NSString * const kCAMediaTimingFunctionEaseOut=@"kCAMediaTimingFunctionEaseOut";
-NSString * const kCAMediaTimingFunctionEaseInEaseOut=@"kCAMediaTimingFunctionEaseInEaseOut";
-NSString * const kCAMediaTimingFunctionDefault=@"kCAMediaTimingFunctionDefault";
+NSString * const kCAMediaTimingFunctionLinear=@"linear";
+NSString * const kCAMediaTimingFunctionEaseIn=@"easeIn";
+NSString * const kCAMediaTimingFunctionEaseOut=@"easeOut";
+NSString * const kCAMediaTimingFunctionEaseInEaseOut=@"easeInEaseOut";
+NSString * const kCAMediaTimingFunctionDefault=@"default";
 
 @implementation CAMediaTimingFunction
 
 -initWithControlPoints:(float)c1x :(float)c1y :(float)c2x :(float)c2y {
+   if((self=[super init])==nil)
+    return nil;
    _c1x=c1x;
    _c1y=c1y;
    _c2x=c2x;
@@ -18,23 +20,22 @@ NSString * const kCAMediaTimingFunctionDefault=@"kCAMediaTimingFunctionDefault";
    return self;
 }
 
-+functionWithControlPoints:(float)c1x :(float)c1y :(float)c2x :(float)c2y {
++(instancetype)functionWithControlPoints:(float)c1x :(float)c1y :(float)c2x :(float)c2y {
    return [[[self alloc] initWithControlPoints:c1x:c1y:c2x:c2y] autorelease];
 }
 
-+functionWithName:(NSString *)name {
-   if([name isEqualToString:kCAMediaTimingFunctionLinear])
-    return [self functionWithControlPoints:0:0:1:1];
+// the named curves' control points, as Core Animation documents them; an unknown name is linear
++(instancetype)functionWithName:(NSString *)name {
    if([name isEqualToString:kCAMediaTimingFunctionEaseIn])
-    return [self functionWithControlPoints:0.5:0:1:1];
+    return [self functionWithControlPoints:0.42:0:1:1];
    if([name isEqualToString:kCAMediaTimingFunctionEaseOut])
-    return [self functionWithControlPoints:0:0:0.5:1];
+    return [self functionWithControlPoints:0:0:0.58:1];
    if([name isEqualToString:kCAMediaTimingFunctionEaseInEaseOut])
-    return [self functionWithControlPoints:0.5:0:0.5:1];
+    return [self functionWithControlPoints:0.42:0:0.58:1];
    if([name isEqualToString:kCAMediaTimingFunctionDefault])
     return [self functionWithControlPoints:0.25:0.1:0.25:1];
-    
-   return nil;
+
+   return [self functionWithControlPoints:0:0:1:1];
 }
 
 -(void)getControlPointAtIndex:(size_t)index values:(float[2])ptr {
