@@ -38,7 +38,7 @@
 , supplementalSrc
   # src/Libraries/SwiftFrameworks
 , frameworksSrc
-  # UniformTypeIdentifiers and WebKit, the Objective-C frameworks the Swift modules over them link
+  # UniformTypeIdentifiers and WebKit, the Objective-C frameworks the Swift modules over them link, and Accessibility
 , appFrameworks
 }:
 
@@ -62,6 +62,7 @@ let
     AppKit = appkit;
     UniformTypeIdentifiers = appFrameworks;
     WebKit = appFrameworks;
+    Accessibility = appFrameworks;
   };
 in
 stdenv.mkDerivation {
