@@ -173,6 +173,8 @@ extension StringProtocol {
 }
 
 extension StringProtocol {
+	// an options literal takes the String.CompareOptions spelling above, as macOS code expects
+	@_disfavoredOverload
 	public func range<T: StringProtocol>(of aString: T, options mask: NSString.CompareOptions = [], range searchRange: Range<Index>? = nil, locale: Locale? = nil) -> Range<Index>? {
 		let whole = String(self)
 		let text = folded(whole, mask)
@@ -195,6 +197,8 @@ extension StringProtocol {
 		return range(of: other) != nil
 	}
 
+	// an options literal takes the String.CompareOptions spelling above, as macOS code expects
+	@_disfavoredOverload
 	public func replacingOccurrences<Target: StringProtocol, Replacement: StringProtocol>(of target: Target, with replacement: Replacement, options: NSString.CompareOptions = [], range searchRange: Range<Index>? = nil) -> String {
 		let whole = String(self)
 		let text = Array(whole.utf16)
