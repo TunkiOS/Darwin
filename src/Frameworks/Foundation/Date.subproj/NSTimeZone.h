@@ -12,7 +12,7 @@
 #import <Foundation/NSObject.h>
 #import <Foundation/NSDate.h>
 
-@class NSString, NSArray, NSData, NSDictionary, NSLocale;
+@class NSString, NSArray<ObjectType>, NSData, NSDictionary<KeyType, ObjectType>, NSLocale;
 
 NS_ASSUME_NONNULL_BEGIN
 
