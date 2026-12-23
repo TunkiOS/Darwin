@@ -90,10 +90,14 @@ let
     ../../../tunki/frameworks/Scripts/swift-runtime-no-dispatch-swift-job.patch
   ];
 
-  # strong /usr/lib/swift dependencies of real apps that only need to exist for now
-  placeholders = [
+  # strong /usr/lib/swift dependencies of real apps that only need to exist for now; the framework ones have
+  # nothing of their framework, so a build that asks canImport of them should not find their modules
+  frameworkPlaceholders = [
     "AVFoundation" "CoreAudio" "CoreImage" "CoreMIDI" "CoreMedia" "DataDetection"
-    "Metal" "OSLog" "QuartzCore" "_Builtin_float" "_math"
+    "Metal" "OSLog" "QuartzCore"
+  ];
+  placeholders = frameworkPlaceholders ++ [
+    "_Builtin_float" "_math"
     "_signal" "_stdio" "_time" "sys_time" "unistd"
   ];
 in
@@ -294,6 +298,7 @@ stdenv.mkDerivation {
 
   # the upstream sources it is built from, for their licence and NOTICE files
   passthru.licenceSrcs = [ swiftSrc ];
+  passthru.frameworkPlaceholders = frameworkPlaceholders;
   meta = {
     description = "Swift 6.4.4 runtime and Darwin overlays for PureDarwin (/usr/lib/swift)";
     license = lib.licenses.asl20;
