@@ -10,16 +10,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 @class NSPasteboard, NSWindow, NSImage;
 
-typedef unsigned NSDragOperation;
 
-typedef NSInteger NSSpringLoadingHighlight;
-enum {
+typedef NS_ENUM(NSInteger, NSSpringLoadingHighlight) {
     NSSpringLoadingHighlightNone = 0,
     NSSpringLoadingHighlightStandard,
     NSSpringLoadingHighlightEmphasized,
 };
 
-enum {
+typedef NS_OPTIONS(unsigned int, NSDragOperation) {
     NSDragOperationNone = 0x00,
     NSDragOperationCopy = 0x01,
     NSDragOperationLink = 0x02,
