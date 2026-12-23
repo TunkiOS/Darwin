@@ -21,27 +21,27 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (NSBundle *)mainBundle;
 + (nullable NSBundle *)bundleWithPath:(NSString *)path;
-+ (NSBundle *)bundleWithURL:(NSURL *)url;
++ (nullable NSBundle *)bundleWithURL:(NSURL *)url;
 + (NSBundle *)bundleForClass:(Class)aClass;
 + (NSArray *)allBundles;
 + (NSArray *)allFrameworks;
 
 - (nullable instancetype)initWithPath:(NSString *)path;
-- (instancetype)initWithURL:(NSURL *)url;
+- (nullable instancetype)initWithURL:(NSURL *)url;
 
 - (NSString *)bundlePath;
 - (NSURL *)bundleURL;
 - (nullable NSString *)bundleIdentifier;
 - (nullable NSString *)executablePath;
-- (NSURL *)executableURL;
+- (nullable NSURL *)executableURL;
 - (nullable NSArray *)executableArchitectures;
 - (nullable NSString *)resourcePath;
-- (NSString *)builtInPlugInsPath;
-- (NSString *)pathForAuxiliaryExecutable:(NSString *)executableName;
-- (NSString *)privateFrameworksPath;
-- (NSString *)sharedFrameworksPath;
-- (NSString *)sharedSupportPath;
-- (NSURL *)resourceURL;
+- (nullable NSString *)builtInPlugInsPath;
+- (nullable NSString *)pathForAuxiliaryExecutable:(NSString *)executableName;
+- (nullable NSString *)privateFrameworksPath;
+- (nullable NSString *)sharedFrameworksPath;
+- (nullable NSString *)sharedSupportPath;
+- (nullable NSURL *)resourceURL;
 - (nullable NSURL *)sharedSupportURL;
 - (nullable NSURL *)appStoreReceiptURL;
 - (nullable NSDictionary *)infoDictionary;
