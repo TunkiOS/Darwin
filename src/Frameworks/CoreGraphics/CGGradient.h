@@ -3,6 +3,7 @@
 #import <CoreGraphics/CGGeometry.h>
 #import <CoreGraphics/CGColorSpace.h>
 #import <CoreGraphics/CGContext.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef struct CGGradient *CGGradientRef;
 
@@ -21,3 +22,5 @@ CGGradientRef CGGradientRetain(CGGradientRef self);
 
 COREGRAPHICS_EXPORT void CGContextDrawLinearGradient(CGContextRef context, CGGradientRef gradient, CGPoint startPoint, CGPoint endPoint, CGGradientDrawingOptions options);
 COREGRAPHICS_EXPORT void CGContextDrawRadialGradient(CGContextRef context, CGGradientRef gradient, CGPoint startCenter, CGFloat startRadius, CGPoint endCenter, CGFloat endRadius, CGGradientDrawingOptions options);
+
+CF_IMPLICIT_BRIDGING_DISABLED
