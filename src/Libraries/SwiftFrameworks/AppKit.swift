@@ -58,3 +58,38 @@ extension IndexPath {
 		set { self[0] = newValue }
 	}
 }
+
+// AppKit's attributes of attributed strings, as a scope that runs read them from by name, as in run.appKit.font
+extension AttributeScopes {
+	public var appKit: AppKitAttributes.Type { AppKitAttributes.self }
+
+	public struct AppKitAttributes: AttributeScope {
+		public let font: FontAttribute
+		public let foregroundColor: ForegroundColorAttribute
+		public let backgroundColor: BackgroundColorAttribute
+		public let foundation: FoundationAttributes
+	}
+}
+
+extension AttributeScopes.AppKitAttributes {
+	public enum FontAttribute: AttributedStringKey {
+		public typealias Value = NSFont
+		public static var name: String { NSFontAttributeName }
+	}
+
+	public enum ForegroundColorAttribute: AttributedStringKey {
+		public typealias Value = NSColor
+		public static var name: String { NSForegroundColorAttributeName }
+	}
+
+	public enum BackgroundColorAttribute: AttributedStringKey {
+		public typealias Value = NSColor
+		public static var name: String { NSBackgroundColorAttributeName }
+	}
+}
+
+extension AttributeDynamicLookup {
+	public subscript<T: AttributedStringKey>(dynamicMember keyPath: KeyPath<AttributeScopes.AppKitAttributes, T>) -> T {
+		return self[T.self]
+	}
+}
