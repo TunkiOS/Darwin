@@ -9,6 +9,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <CoreGraphics/CGContext.h>
 #import <CoreGraphics/CGDataConsumer.h>
 #include <CoreFoundation/CFURL.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef struct O2PDFContext *CGPDFContextRef;
 
@@ -27,3 +28,5 @@ COREGRAPHICS_EXPORT void CGPDFContextAddDestinationAtPoint(CGContextRef self, CF
 COREGRAPHICS_EXPORT const CFStringRef kCGPDFContextMediaBox;
 COREGRAPHICS_EXPORT void CGPDFContextBeginPage(CGContextRef self, CFDictionaryRef pageInfo);
 COREGRAPHICS_EXPORT void CGPDFContextEndPage(CGContextRef self);
+
+CF_IMPLICIT_BRIDGING_DISABLED
