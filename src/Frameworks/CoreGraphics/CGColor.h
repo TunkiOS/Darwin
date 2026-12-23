@@ -43,5 +43,7 @@ COREGRAPHICS_EXPORT const CFStringRef kCGColorClear;
 COREGRAPHICS_EXPORT CFTypeID CGColorGetTypeID(void);
 COREGRAPHICS_EXPORT CGColorRef CGColorCreateSRGB(CGFloat r, CGFloat g, CGFloat b, CGFloat a);
 COREGRAPHICS_EXPORT CGColorRef CGColorGetConstantColor(CFStringRef name);
+// the color in another space, its primaries taken as sRGB's in both, or NULL for a pattern or a space it can't map
+COREGRAPHICS_EXPORT CGColorRef CGColorCreateCopyByMatchingToColorSpace(CGColorSpaceRef space, CGColorRenderingIntent intent, CGColorRef color, CFDictionaryRef options);
 
 CF_IMPLICIT_BRIDGING_DISABLED
