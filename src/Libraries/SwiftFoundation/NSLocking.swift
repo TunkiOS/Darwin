@@ -8,3 +8,9 @@ extension NSLocking {
         return try body()
     }
 }
+
+// the locks guard themselves, and macOS marks them safe to share between tasks
+extension NSLock: @unchecked Sendable {}
+extension NSRecursiveLock: @unchecked Sendable {}
+extension NSCondition: @unchecked Sendable {}
+extension NSConditionLock: @unchecked Sendable {}
