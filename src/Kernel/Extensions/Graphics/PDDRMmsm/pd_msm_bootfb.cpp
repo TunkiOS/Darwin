@@ -23,6 +23,12 @@ pd_msm_bootfb(uint64_t *phys, uint32_t *width, uint32_t *height, uint32_t *pitch
     return 0;
 }
 
+// Tells drivers that share the panel's power or chip that it is up and will not be reset again
+extern "C" void pd_msm_panel_ready(void)
+{
+    IOService::publishResource("PDInternalPanelReady", kOSBooleanTrue);
+}
+
 extern "C" void vc_sideways_console_set(vm_offset_t base);
 extern "C" int switch_to_video_console(void);
 extern "C" void vc_progress_set(boolean_t enable, uint32_t vc_delay);
