@@ -1,27 +1,24 @@
 // AXCustomContent.m - extra labelled content an accessibility client can read for an element
 // Copyright (c) 2026 The PureDarwin Project, SPDX-License-Identifier: MPL-2.0 OR BSD-2-Clause
-#import <Foundation/Foundation.h>
+#import <Accessibility/AXCustomContent.h>
 
-typedef NS_ENUM(NSUInteger, AXCustomContentImportance) {
-    AXCustomContentImportanceDefault,
-    AXCustomContentImportanceHigh,
-};
-
-@interface AXCustomContent : NSObject <NSCopying, NSSecureCoding> {
-    NSAttributedString *_label;
-    NSAttributedString *_value;
-    AXCustomContentImportance _importance;
-}
+// init is unavailable to callers: the factories and copies make their objects with this
+@interface AXCustomContent ()
+- (instancetype)_init;
 @end
 
 @implementation AXCustomContent
+
+- (instancetype)_init {
+    return [super init];
+}
 
 + (BOOL)supportsSecureCoding {
     return YES;
 }
 
 + (instancetype)customContentWithAttributedLabel:(NSAttributedString *)label attributedValue:(NSAttributedString *)value {
-    AXCustomContent *content = [[[self alloc] init] autorelease];
+    AXCustomContent *content = [[[self alloc] _init] autorelease];
 
     content->_label = [label copy];
     content->_value = [value copy];
@@ -55,7 +52,7 @@ typedef NS_ENUM(NSUInteger, AXCustomContentImportance) {
 }
 
 - (id)copyWithZone:(NSZone *)zone {
-    AXCustomContent *copy = [[AXCustomContent alloc] init];
+    AXCustomContent *copy = [[AXCustomContent alloc] _init];
 
     copy->_label = [_label copy];
     copy->_value = [_value copy];
