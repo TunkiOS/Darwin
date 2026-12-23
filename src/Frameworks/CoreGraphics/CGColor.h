@@ -13,6 +13,7 @@ typedef struct CGColor *CGColorRef;
 #import "CGGeometry.h"
 #import "CGColorSpace.h"
 #import "CGPattern.h"
+CF_IMPLICIT_BRIDGING_ENABLED
 
 COREGRAPHICS_EXPORT CGColorRef CGColorRetain(CGColorRef self);
 COREGRAPHICS_EXPORT void CGColorRelease(CGColorRef self);
@@ -42,3 +43,5 @@ COREGRAPHICS_EXPORT const CFStringRef kCGColorClear;
 COREGRAPHICS_EXPORT CFTypeID CGColorGetTypeID(void);
 COREGRAPHICS_EXPORT CGColorRef CGColorCreateSRGB(CGFloat r, CGFloat g, CGFloat b, CGFloat a);
 COREGRAPHICS_EXPORT CGColorRef CGColorGetConstantColor(CFStringRef name);
+
+CF_IMPLICIT_BRIDGING_DISABLED
