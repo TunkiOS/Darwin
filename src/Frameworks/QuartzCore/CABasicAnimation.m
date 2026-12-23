@@ -2,6 +2,22 @@
 
 @implementation CABasicAnimation
 
+-(void)dealloc {
+   [_fromValue release];
+   [_toValue release];
+   [_byValue release];
+   [super dealloc];
+}
+
+-copyWithZone:(NSZone *)zone {
+   CABasicAnimation *copy=[super copyWithZone:zone];
+
+   [copy setFromValue:_fromValue];
+   [copy setToValue:_toValue];
+   [copy setByValue:_byValue];
+   return copy;
+}
+
 -fromValue {
    return _fromValue;
 }
