@@ -21,6 +21,7 @@ typedef struct CF_BRIDGED_TYPE(id) CGContext *CGContextRef;
 #import <CoreGraphics/CGShading.h>
 #import <CoreGraphics/CGPDFPage.h>
 #import <CoreGraphics/CGLayer.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef enum {
     kCGEncodingFontSpecific,
@@ -277,3 +278,5 @@ COREGRAPHICS_EXPORT CFDataRef CGContextCaptureBitmap(CGContextRef context, CGRec
 COREGRAPHICS_EXPORT void CGContextCopyBits(CGContextRef context, CGRect rect, CGPoint point, int gState);
 COREGRAPHICS_EXPORT bool CGContextSupportsGlobalAlpha(CGContextRef context);
 COREGRAPHICS_EXPORT bool CGContextIsBitmapContext(CGContextRef context);
+
+CF_IMPLICIT_BRIDGING_DISABLED
