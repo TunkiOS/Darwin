@@ -48,6 +48,8 @@ enum {
 
 #if __BLOCKS__
 #import <dispatch/dispatch.h>
+CF_IMPLICIT_BRIDGING_ENABLED
+
 #endif
 
 #define kCGSessionUserIDKey CFSTR("kCGSessionUserIDKey")
@@ -313,7 +315,10 @@ COREGRAPHICS_EXPORT CFTypeID CGDisplayStreamGetTypeID(void);
 COREGRAPHICS_EXPORT CFTypeID CGDisplayStreamUpdateGetTypeID(void);
 
 
-
+CF_IMPLICIT_BRIDGING_DISABLED
 #import <CoreFoundation/CFUUID.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 typedef CGError CGDisplayErr;
 COREGRAPHICS_EXPORT CFUUIDRef CGDisplayCreateUUIDFromDisplayID(CGDirectDisplayID display);
+
+CF_IMPLICIT_BRIDGING_DISABLED
