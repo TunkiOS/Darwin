@@ -124,6 +124,7 @@ typedef NS_ENUM(NSInteger, NSApplicationActivationPolicy) {
 @property (readonly, getter=isActive) BOOL active;
 @end
 
+NS_SWIFT_UI_ACTOR
 @interface NSApplication : NSResponder {
     NSString *bundleID;
     NSDisplay *_display;
