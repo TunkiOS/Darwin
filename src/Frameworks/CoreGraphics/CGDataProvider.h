@@ -10,6 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <CoreFoundation/CFData.h>
 #import <CoreFoundation/CFURL.h>
 #include <sys/types.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef struct O2DataProvider *CGDataProviderRef;
 
@@ -39,3 +40,5 @@ typedef struct CGDataProviderSequentialCallbacks {
 } CGDataProviderSequentialCallbacks;
 
 COREGRAPHICS_EXPORT CGDataProviderRef CGDataProviderCreateSequential(void *info, const CGDataProviderSequentialCallbacks *callbacks);
+
+CF_IMPLICIT_BRIDGING_DISABLED
