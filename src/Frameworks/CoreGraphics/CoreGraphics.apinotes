@@ -19,6 +19,10 @@ Functions:
 - Name: CGColorCreateCopyWithAlpha
   SwiftName: 'CGColor.copy(self:alpha:)'
   NullabilityOfRet: O
+- Name: CGColorCreateCopyByMatchingToColorSpace
+  SwiftName: 'CGColor.converted(to:intent:self:options:)'
+  NullabilityOfRet: O
+  Nullability: [N, S, N, O]
 - Name: CGColorSpaceCreateWithName
   SwiftName: 'CGColorSpace.init(name:)'
   NullabilityOfRet: O
@@ -26,6 +30,9 @@ Functions:
   SwiftName: 'getter:CGColorSpace.model(self:)'
 - Name: CGColorSpaceGetNumberOfComponents
   SwiftName: 'getter:CGColorSpace.numberOfComponents(self:)'
+- Name: CGColorSpaceCopyName
+  SwiftName: 'getter:CGColorSpace.name(self:)'
+  NullabilityOfRet: O
 - Name: CGDataProviderCreateWithCFData
   SwiftName: 'CGDataProvider.init(data:)'
   NullabilityOfRet: O
@@ -33,6 +40,16 @@ Functions:
   SwiftName: 'CGImage.init(width:height:bitsPerComponent:bitsPerPixel:bytesPerRow:space:bitmapInfo:provider:decode:shouldInterpolate:intent:)'
   NullabilityOfRet: O
   Nullability: [S, S, S, S, S, N, S, N, O, S, S]
+- Name: CGBitmapContextCreate
+  SwiftName: 'CGContext.init(data:width:height:bitsPerComponent:bytesPerRow:space:bitmapInfo:)'
+  NullabilityOfRet: O
+  Nullability: [O, S, S, S, S, N, S]
+- Name: CGContextSetBlendMode
+  SwiftName: 'CGContext.setBlendMode(self:_:)'
+- Name: CGContextGetInterpolationQuality
+  SwiftName: 'getter:CGContext.interpolationQuality(self:)'
+- Name: CGContextSetInterpolationQuality
+  SwiftName: 'setter:CGContext.interpolationQuality(self:newValue:)'
 Globals:
 - Name: kCGColorSpaceSRGB
   SwiftName: CGColorSpace.sRGB
