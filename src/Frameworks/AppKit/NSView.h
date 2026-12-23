@@ -43,7 +43,7 @@ typedef enum {
     NSGrooveBorder
 } NSBorderType;
 
-enum {
+typedef NS_ENUM(NSInteger, NSViewLayerContentsPlacement) {
     NSViewLayerContentsPlacementScaleAxesIndependently = 0,
     NSViewLayerContentsPlacementScaleProportionallyToFit,
     NSViewLayerContentsPlacementScaleProportionallyToFill,
@@ -57,15 +57,14 @@ enum {
     NSViewLayerContentsPlacementLeft,
     NSViewLayerContentsPlacementTopLeft
 };
-typedef NSInteger NSViewLayerContentsPlacement;
 
-enum {
+typedef NS_ENUM(NSInteger, NSViewLayerContentsRedrawPolicy) {
     NSViewLayerContentsRedrawNever = 0,
     NSViewLayerContentsRedrawOnSetNeedsDisplay,
     NSViewLayerContentsRedrawDuringViewResize,
-    NSViewLayerContentsRedrawBeforeViewResize
+    NSViewLayerContentsRedrawBeforeViewResize,
+    NSViewLayerContentsRedrawCrossfade
 };
-typedef NSInteger NSViewLayerContentsRedrawPolicy;
 
 APPKIT_EXPORT NSString *const NSViewFrameDidChangeNotification;
 APPKIT_EXPORT NSString *const NSViewGlobalFrameDidChangeNotification;
