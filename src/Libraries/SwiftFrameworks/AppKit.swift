@@ -9,11 +9,15 @@ extension NSImage.Name: ExpressibleByStringLiteral {
 	public init(stringLiteral value: String) { self.init(rawValue: value) }
 }
 
+// an image AppKit returns without a reference, as the header declares it
+private func unretained(_ image: Unmanaged<CGImage>) -> CGImage { image.takeUnretainedValue() }
+private func unretained(_ image: CGImage) -> CGImage { image }
+
 // images and colors of asset catalog resources
 extension NSImage {
 	public convenience init(resource: ImageResource) {
 		if let found = resource._bundle.image(forResource: resource._name) ?? NSImage(named: NSImage.Name(resource._name)),
-		   let cg = found.cgImage(forProposedRect: nil, context: nil, hints: nil)?.takeUnretainedValue() {
+		   let cg = found.cgImage(forProposedRect: nil, context: nil, hints: nil).map(unretained) {
 			self.init(cgImage: cg, size: found.size)
 		} else {
 			self.init(size: NSSize(width: 16, height: 16))
