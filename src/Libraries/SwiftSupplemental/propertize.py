@@ -12,6 +12,42 @@ import sys
 GETTER = re.compile(r'^(\s*)([-+])\s*(?:\(\s*([^()]+?)\s*\))?\s*([A-Za-z_]\w*)\s*((?:NS_[A-Z_0-9]+(?:\([^)]*\))?\s*|API_[A-Z_]+(?:\([^)]*\))?\s*|__attribute__\(\([^)]*\)\)\s*)*);(\s*(?://.*|/\*.*\*/)?)$')
 SETTER = re.compile(r'^(\s*)-\s*\(\s*void\s*\)\s*set([A-Za-z_]\w*)\s*:\s*(?:\(\s*([^()]+?)\s*\)\s*)?\w+\s*;')
 SKIP = {'class', 'self', 'retain', 'release', 'autorelease', 'retainCount', 'copy', 'mutableCopy', 'dealloc', 'zone', 'isa', 'superclass', 'copyWithZone', 'mutableCopyWithZone', 'init', 'new', 'alloc', 'load', 'initialize', 'runModal', 'synchronize', 'clearContents'}
+# zero-argument methods Swift has as methods, not properties, on macOS: the action methods (play, terminate,
+# becomeFirstResponder), the factories (makeBackingLayer, newObject) and the class getters whose setters are methods
+# too (CATransaction's). Keyed by the class or protocol that declares them.
+METHODS = {
+    'CALayer': {'affineTransform', 'animationKeys', 'contentsAreFlipped', 'needsDisplay'},
+    'CAMetalLayer': {'nextDrawable'},
+    'CATransaction': {'animationDuration', 'animationTimingFunction', 'disableActions'},
+    'NSBrowser': {'matrixClass', 'selectedCell', 'sendAction'},
+    'NSControl': {'abortEditing', 'currentEditor', 'selectedCell', 'selectedTag'},
+    'NSController': {'commitEditing'},
+    'NSFontManager': {'sendAction'},
+    'NSGraphicsContext': {'currentContextDrawingToScreen'},
+    'NSImage': {'imageFileTypes', 'imagePasteboardTypes', 'imageUnfilteredFileTypes', 'imageUnfilteredPasteboardTypes'},
+    'NSImageRep': {'draw', 'imageFileTypes', 'imagePasteboardTypes', 'imageUnfilteredFileTypes', 'imageUnfilteredPasteboardTypes'},
+    'NSManagedObjectContext': {'commitEditing'},
+    'NSLayoutManager': {'firstUnlaidCharacterIndex', 'firstUnlaidGlyphIndex'},
+    'NSMatrix': {'sendAction'},
+    'NSMenu': {'menuBarVisible'},
+    'NSObject': {'accessibilityAttributeNames', 'accessibilityIsIgnored', 'commitEditing'},
+    'NSObjectController': {'newObject'},
+    'NSOpenGLView': {'defaultPixelFormat'},
+    'NSPrintInfo': {'dictionary'},
+    'NSPrintOperation': {'createContext'},
+    'NSResponder': {'becomeFirstResponder', 'makeTouchBar', 'resignFirstResponder'},
+    'NSRunningApplication': {'activate', 'forceTerminate', 'hide', 'terminate', 'unhide'},
+    'NSSound': {'pause', 'play', 'resume', 'stop'},
+    'NSSpeechSynthesizer': {'voice'},
+    'NSSpellChecker': {'language', 'uniqueSpellDocumentTag'},
+    'NSStoryboard': {'instantiateInitialController'},
+    'NSView': {'gState', 'lockFocusIfCanDraw', 'makeBackingLayer', 'shouldDrawColor'},
+    'NSViewController': {'commitEditing'},
+    'NSWindow': {'canStoreColor', 'gState'},
+    'NSWorkspace': {'activeApplication', 'mountedLocalVolumePaths', 'mountedRemovableMedia'},
+    '_NSTextFieldBinder': {'commitEditing'},
+}
+BLOCK_NAME = re.compile(r'^\s*@(?:interface|protocol)\s+(\w+)')
 BLOCK_OPEN = re.compile(r'^\s*@(interface|protocol)\b')
 BLOCK_CLOSE = re.compile(r'^\s*@end\b')
 
@@ -52,13 +88,15 @@ def convert_block(lines, seen):
     # decl line index -> (kind, match)
     getters = {}
     setters = {}
+    named = BLOCK_NAME.match(lines[0])
+    methods = METHODS.get(named.group(1), set()) if named else set()
     for i, l in enumerate(lines):
         m = GETTER.match(l)
         if m and (m.group(3) or 'id') != 'void':
             kind, name = m.group(2), m.group(4)
             if kind == '+' and name in ('new', 'alloc', 'load', 'initialize', 'class', 'superclass'):
                 continue
-            if name.startswith('init') or name in SKIP:
+            if name.startswith('init') or name in SKIP or name in methods:
                 continue
             getters.setdefault((kind, name), []).append(i)
         s = SETTER.match(l)
