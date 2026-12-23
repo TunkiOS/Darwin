@@ -8,6 +8,7 @@
 #import <CoreGraphics/CGError.h>
 #include <CoreFoundation/CFArray.h>
 #include <CoreFoundation/CFDictionary.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef uint32_t CGWindowID;
 #define kCGNullWindowID ((CGWindowID)0)
@@ -57,3 +58,5 @@ COREGRAPHICS_EXPORT CGError CGSSetWindowTransform(CGSConnectionID cid, CGWindowI
 COREGRAPHICS_EXPORT CGError CGSSetDenyWindowServerConnections(bool deny);
 COREGRAPHICS_EXPORT bool _CGSWindowServerConnectionsDenied(void);
 COREGRAPHICS_EXPORT void CGSShutdownServerConnections(void);
+
+CF_IMPLICIT_BRIDGING_DISABLED
