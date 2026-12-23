@@ -61,8 +61,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) unsigned char unsignedCharValue;
 @property (readonly) short shortValue;
 @property (readonly) unsigned short unsignedShortValue;
-@property (readonly) int intValue;
-@property (readonly) unsigned int unsignedIntValue;
+@property (readonly) int intValue NS_SWIFT_NAME(int32Value);
+@property (readonly) unsigned int unsignedIntValue NS_SWIFT_NAME(uint32Value);
 @property (readonly) long longValue;
 @property (readonly) unsigned long unsignedLongValue;
 @property (readonly) long long longLongValue;
@@ -70,8 +70,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) float floatValue;
 @property (readonly) double doubleValue;
 @property (readonly) BOOL boolValue;
-@property (readonly) NSInteger integerValue;
-@property (readonly) NSUInteger unsignedIntegerValue;
+@property (readonly) NSInteger integerValue NS_SWIFT_NAME(intValue);
+@property (readonly) NSUInteger unsignedIntegerValue NS_SWIFT_NAME(uintValue);
 @property (readonly) NSString *stringValue;
 
 
