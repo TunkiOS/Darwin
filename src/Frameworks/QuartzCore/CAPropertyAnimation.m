@@ -3,15 +3,28 @@
 @implementation CAPropertyAnimation
 
 -initWithKeyPath:(NSString *)keyPath {
-   [super init];
+   if((self=[super init])==nil)
+    return nil;
    _keyPath=[keyPath copy];
-   _additive=NO;
-   _cumulative=NO;
    return self;
 }
 
-+animationWithKeyPath:(NSString *)keyPath {
++(instancetype)animationWithKeyPath:(NSString *)keyPath {
    return [[[self alloc] initWithKeyPath:keyPath] autorelease];
+}
+
+-(void)dealloc {
+   [_keyPath release];
+   [super dealloc];
+}
+
+-copyWithZone:(NSZone *)zone {
+   CAPropertyAnimation *copy=[super copyWithZone:zone];
+
+   [copy setKeyPath:_keyPath];
+   [copy setAdditive:_additive];
+   [copy setCumulative:_cumulative];
+   return copy;
 }
 
 -(NSString *)keyPath {
