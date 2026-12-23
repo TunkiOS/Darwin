@@ -35,6 +35,17 @@ for icd in /usr/share/vulkan/icd.d/freedreno_icd.*.json; do
 done
 run /usr/bin/vulkaninfo --summary
 run /usr/bin/pdvktri
+# with a desktop on the root: what runs, how the compositor started, and pictures of the screen
+if [ -x /usr/libexec/argon-session ]; then
+    export XDG_RUNTIME_DIR=/var/run/user/0 WAYLAND_DISPLAY=wayland-0
+    run /bin/swcsnap image /var/log/duetdesk1.ppm
+    sleep 45
+    run ps -A -o pid,stat,time,comm
+    run /bin/swcsnap image /var/log/duetdesk2.ppm
+    run tail -n 40 /var/log/neuswc.log
+    run tail -n 40 /var/log/argon.log
+    dmesg > /var/log/duetdmesg.txt 2>&1
+fi
 # last, and in the background: one of its waits can hang in the kernel, past timeout's signals
 say "\$ /usr/sbin/msmsync /dev/dri/renderD128 100 (background)"
 /usr/sbin/msmsync /dev/dri/renderD128 100 > /var/log/msmsync.log 2>&1 &
