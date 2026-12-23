@@ -25,6 +25,15 @@ extension CGSize {
 extension CGRect {
 	public static let zero = CGRect(origin: .zero, size: .zero)
 
+	/// No rectangle, as CoreGraphics' CGRectNull: an infinite origin and no size.
+	public static let null = CGRect(x: Double.infinity, y: Double.infinity, width: 0, height: 0)
+
+	/// The whole plane, as CoreGraphics' CGRectInfinite.
+	public static let infinite = CGRect(x: -Double.greatestFiniteMagnitude / 2, y: -Double.greatestFiniteMagnitude / 2,
+		width: Double.greatestFiniteMagnitude, height: Double.greatestFiniteMagnitude)
+
+	public var isNull: Bool { origin.x == .infinity || origin.y == .infinity }
+
 	public init(x: Double, y: Double, width: Double, height: Double) {
 		self.init(origin: CGPoint(x: x, y: y), size: CGSize(width: width, height: height))
 	}
