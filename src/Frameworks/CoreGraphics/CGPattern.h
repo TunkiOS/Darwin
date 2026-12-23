@@ -12,6 +12,7 @@ typedef struct O2Pattern *CGPatternRef;
 
 #import <CoreGraphics/CGGeometry.h>
 #import <CoreGraphics/CGContext.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef void (*CGPatternReleaseInfoCallback)(void *);
 
@@ -31,3 +32,5 @@ COREGRAPHICS_EXPORT CGPatternRef CGPatternRetain(CGPatternRef self);
 COREGRAPHICS_EXPORT void CGPatternRelease(CGPatternRef self);
 
 COREGRAPHICS_EXPORT CGPatternRef CGPatternCreate(void *info, CGRect bounds, CGAffineTransform matrix, CGFloat xstep, CGFloat ystep, CGPatternTiling tiling, bool isColored, const CGPatternCallbacks *callbacks);
+
+CF_IMPLICIT_BRIDGING_DISABLED
