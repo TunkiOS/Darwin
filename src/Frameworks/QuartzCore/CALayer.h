@@ -170,7 +170,7 @@ CA_EXPORT CALayerCornerCurve const kCACornerCurveContinuous;
 @property (copy) CADynamicRange preferredDynamicRange;
 - (BOOL)isOpaque;
 
-- init;
+- (nonnull instancetype)init;
 
 - (void)addSublayer:(CALayer *)layer;
 - (void)replaceSublayer:(CALayer *)layer with:(CALayer *)other;
