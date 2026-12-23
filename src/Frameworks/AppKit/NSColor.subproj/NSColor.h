@@ -22,8 +22,7 @@ APPKIT_EXPORT NSString *const NSSystemColorsDidChangeNotification;
 NS_ASSUME_NONNULL_BEGIN
 
 
-typedef NSInteger NSColorType;
-enum {
+typedef NS_ENUM(NSInteger, NSColorType) {
     NSColorTypeComponentBased = 0,
     NSColorTypePattern = 1,
     NSColorTypeCatalog = 2,
