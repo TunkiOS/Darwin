@@ -48,14 +48,14 @@ typedef enum {
     kCGPathEOFillStroke
 } CGPathDrawingMode;
 
-typedef enum {
+typedef CF_ENUM(int32_t, CGInterpolationQuality) {
     kCGInterpolationDefault,
     kCGInterpolationNone,
     kCGInterpolationLow,
     kCGInterpolationHigh,
-} CGInterpolationQuality;
+};
 
-typedef enum {
+typedef CF_ENUM(int32_t, CGBlendMode) {
     // seperable
     kCGBlendModeNormal,
     kCGBlendModeMultiply,
@@ -87,7 +87,7 @@ typedef enum {
     kCGBlendModeXOR,
     kCGBlendModePlusDarker,
     kCGBlendModePlusLighter,
-} CGBlendMode;
+};
 
 typedef enum CGTextDrawingMode {
     kCGTextFill = 0,
