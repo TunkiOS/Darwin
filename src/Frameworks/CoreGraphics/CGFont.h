@@ -9,6 +9,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <CoreGraphics/CoreGraphicsExport.h>
 #include <CoreFoundation/CFData.h>
 #import <CoreGraphics/CGGeometry.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef struct CGFont *CGFontRef;
 
@@ -37,9 +38,15 @@ COREGRAPHICS_EXPORT CFStringRef CGFontCopyGlyphNameForGlyph(CGFontRef self, CGGl
 
 COREGRAPHICS_EXPORT CFDataRef CGFontCopyTableForTag(CGFontRef self, uint32_t tag);
 
+CF_IMPLICIT_BRIDGING_DISABLED
 #import <CoreGraphics/CGDataProvider.h>
+CF_IMPLICIT_BRIDGING_ENABLED
+CF_IMPLICIT_BRIDGING_DISABLED
 #include <CoreFoundation/CFArray.h>
+CF_IMPLICIT_BRIDGING_ENABLED
+CF_IMPLICIT_BRIDGING_DISABLED
 #include <CoreFoundation/CFDictionary.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 COREGRAPHICS_EXPORT const CFStringRef kCGFontVariationAxisName;
 COREGRAPHICS_EXPORT const CFStringRef kCGFontVariationAxisMinValue;
@@ -53,3 +60,5 @@ COREGRAPHICS_EXPORT CFArrayRef CGFontCopyVariationAxes(CGFontRef self);
 COREGRAPHICS_EXPORT CFDictionaryRef CGFontCopyVariations(CGFontRef self);
 COREGRAPHICS_EXPORT CGFontRef CGFontCreateCopyWithVariations(CGFontRef self, CFDictionaryRef variations);
 COREGRAPHICS_EXPORT bool CGFontGetGlyphBBoxes(CGFontRef self, const CGGlyph *glyphs, size_t count, CGRect *bboxes);
+
+CF_IMPLICIT_BRIDGING_DISABLED
