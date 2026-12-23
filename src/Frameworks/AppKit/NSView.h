@@ -77,6 +77,7 @@ APPKIT_EXPORT NSString *const NSViewFocusDidChangeNotification;
 - (BOOL)layer:(CALayer *)layer shouldInheritContentsScale:(CGFloat)newScale fromWindow:(NSWindow *)window;
 @end
 
+NS_SWIFT_UI_ACTOR
 @interface NSView : NSResponder <NSCoding, NSAnimatablePropertyContainer> {
     NSRect _frame;
     NSRect _bounds;
