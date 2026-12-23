@@ -23,14 +23,14 @@ FOUNDATION_EXPORT NSString *const NSUndefinedKeyException;
 
 + (BOOL)accessInstanceVariablesDirectly;
 
-- (id)valueForKey:(NSString *)key;
-- (void)setValue:(id)value forKey:(NSString *)key;
+- (nullable id)valueForKey:(NSString *)key;
+- (void)setValue:(nullable id)value forKey:(NSString *)key;
 
-- (id)valueForKeyPath:(NSString *)keyPath;
-- (void)setValue:(id)value forKeyPath:(NSString *)keyPath;
+- (nullable id)valueForKeyPath:(NSString *)keyPath;
+- (void)setValue:(nullable id)value forKeyPath:(NSString *)keyPath;
 
-- (id)valueForUndefinedKey:(NSString *)key;
-- (void)setValue:(id)value forUndefinedKey:(NSString *)key;
+- (nullable id)valueForUndefinedKey:(NSString *)key;
+- (void)setValue:(nullable id)value forUndefinedKey:(NSString *)key;
 - (void)setNilValueForKey:(NSString *)key;
 
 - (NSDictionary *)dictionaryWithValuesForKeys:(NSArray *)keys;
