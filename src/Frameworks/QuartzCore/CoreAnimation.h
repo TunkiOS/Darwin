@@ -1,4 +1,6 @@
 #import <QuartzCore/CAAnimation.h>
+#import <QuartzCore/CAKeyframeAnimation.h>
+#import <QuartzCore/CAValueFunction.h>
 #import <QuartzCore/CALayer.h>
 #import <QuartzCore/CAShapeLayer.h>
 #import <QuartzCore/CAGradientLayer.h>
