@@ -54,6 +54,24 @@ extension Calendar {
 }
 
 extension TimeZone {
+	// the zone names the system knows, its abbreviations and the version of its zone data, as NSTimeZone gives them
+	public static var knownTimeZoneIdentifiers: [String] {
+		NSTimeZone.knownTimeZoneNames().compactMap { $0 as? String }
+	}
+
+	public static var abbreviationDictionary: [String: String] {
+		get {
+			var names: [String: String] = [:]
+			for (key, value) in NSTimeZone.abbreviationDictionary() {
+				if let key = key.base as? String, let value = value as? String { names[key] = value }
+			}
+			return names
+		}
+		set { NSTimeZone.setAbbreviationDictionary(newValue) }
+	}
+
+	public static var timeZoneDataVersion: String { NSTimeZone.timeZoneDataVersion() }
+
 	public func localizedName(for style: NSTimeZone.NameStyle, locale: Locale?) -> String? {
 		return (self as NSTimeZone).localizedName(style, locale: locale.map { $0 as NSLocale } ?? NSLocale.current)
 	}
