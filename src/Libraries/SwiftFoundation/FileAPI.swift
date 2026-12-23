@@ -22,6 +22,14 @@ extension NSFileManager {
 // macOS's FileManager has the URL directory calls from Objective-C, FoundationEssentials' only the path ones,
 // so these forward to NSFileManager
 extension FileManager {
+	// macOS's spelling, through an ObjCBool, beside the Bool one FoundationEssentials gives
+	public func fileExists(atPath path: String, isDirectory: UnsafeMutablePointer<ObjCBool>?) -> Bool {
+		var directory = false
+		let exists = fileExists(atPath: path, isDirectory: &directory)
+		isDirectory?.pointee = ObjCBool(directory)
+		return exists
+	}
+
 	public func enumerator(at url: URL, includingPropertiesForKeys keys: [NSURLResourceKey]?, options mask: FileManager.DirectoryEnumerationOptions = [], errorHandler handler: ((URL, Error) -> Bool)? = nil) -> NSDirectoryEnumerator? {
 		let names: [Any]? = keys.map { $0.map { $0.rawValue as Any } }
 		return NSFileManager().enumerator(at: url, includingPropertiesForKeys: names, options: NSDirectoryEnumerationOptions(rawValue: mask.rawValue), errorHandler: handler)
