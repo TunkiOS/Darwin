@@ -12,8 +12,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef NSInteger NSImageSymbolScale;
-enum {
+typedef NS_ENUM(NSInteger, NSImageSymbolScale) {
     NSImageSymbolScaleSmall = 1,
     NSImageSymbolScaleMedium = 2,
     NSImageSymbolScaleLarge = 3,
