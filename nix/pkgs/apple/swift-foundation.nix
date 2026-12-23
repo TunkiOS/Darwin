@@ -120,11 +120,13 @@ stdenv.mkDerivation {
     # Foundation's Objective-C NSNotificationCenter is the NotificationCenter of Swift code here, so the Essentials one is renamed out of the way
     find $W/sfsrc/Sources/FoundationEssentials -name '*.swift' -print0 | xargs -0 sed -i -e 's/\bNotificationCenter\b/_EssentialsNotificationCenter/g'
     sed -i '300,590 s/canImport(Darwin)/false/' $W/sfsrc/Sources/FoundationEssentials/FileManager/FileOperations.swift
-    sed -i 's/CLOCK_REALTIME/_CLOCK_REALTIME/' $W/sfsrc/Sources/FoundationEssentials/Date.swift
     # PD's libc has no quotactl, no quotas then
     sed -i 's/quotactl(path, QCMD(cmd, type), Int32(bitPattern: uid), buffer.baseAddress!) == 0/(false \&\& buffer.count > 0 \&\& QCMD(cmd, type) > 0 \&\& uid > 0 \&\& path.pointee > 0)/' $W/sfsrc/Sources/FoundationEssentials/FileManager/FileManager+Files.swift
     # no thermal pressure notification on PD
     sed -i 's/return kOSThermalNotificationPressureLevelName;/return "";/' $W/sfsrc/Sources/_FoundationCShims/platform_shims.c
+    # macOS has no FoundationEssentials module, so code that imports it when it can imports Foundation there, which brings
+    # Darwin with it: here Essentials is importable, and brings Darwin as Foundation would
+    echo '@_exported import Darwin' >> $W/sfsrc/Sources/FoundationEssentials/FoundationEssentials.swift
     # CocoaError names its domain to Error as it does on macOS, where it is a stored NSError, not its type name
     cat >> $W/sfsrc/Sources/FoundationEssentials/Error/CocoaError.swift <<'CE'
     extension CocoaError {
