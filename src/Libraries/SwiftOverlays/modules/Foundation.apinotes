@@ -69,11 +69,15 @@ Classes:
   SwiftName: XMLElement
 - Name: NSXMLNode
   SwiftName: XMLNode
+- Name: NSXMLParser
+  SwiftName: XMLParser
 - Name: NSNetService
   SwiftName: NetService
 Protocols:
 - Name: NSStreamDelegate
   SwiftName: StreamDelegate
+- Name: NSXMLParserDelegate
+  SwiftName: XMLParserDelegate
 Typedefs:
 - Name: NSTimeInterval
   SwiftName: TimeInterval
@@ -84,6 +88,8 @@ Typedefs:
 - Name: NSStreamPropertyKey
   SwiftName: Stream.PropertyKey
 Tags:
+- Name: NSQualityOfService
+  SwiftName: QualityOfService
 - Name: NSStreamStatus
   SwiftName: Stream.Status
 - Name: NSStreamEvent
