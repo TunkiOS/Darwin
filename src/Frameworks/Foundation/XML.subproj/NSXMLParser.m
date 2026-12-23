@@ -11,19 +11,15 @@
 
 NSString *const NSXMLParserErrorDomain = @"NSXMLParserErrorDomain";
 
-@interface NSXMLParser : NSObject {
+// the parser's state, beside the public interface in NSXMLParser.h
+@interface NSXMLParser () {
     NSData *_data;
     NSInputStream *_stream;
-    id _delegate;
+    id<NSXMLParserDelegate> _delegate;
     BOOL _processNamespaces, _reportPrefixes, _resolveExternal, _aborted;
     NSError *_error;
     xmlParserCtxtPtr _ctxt;
 }
-@property (assign) id delegate;
-@property BOOL shouldProcessNamespaces;
-@property BOOL shouldReportNamespacePrefixes;
-@property BOOL shouldResolveExternalEntities;
-@property (readonly, copy) NSError *parserError;
 @end
 
 static NSString *str(const xmlChar *s)
