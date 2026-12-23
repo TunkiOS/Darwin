@@ -48,9 +48,9 @@ enum {
 
 #if __BLOCKS__
 #import <dispatch/dispatch.h>
-CF_IMPLICIT_BRIDGING_ENABLED
-
 #endif
+
+CF_IMPLICIT_BRIDGING_ENABLED
 
 #define kCGSessionUserIDKey CFSTR("kCGSessionUserIDKey")
 #define kCGSessionUserNameKey CFSTR("kCGSessionUserNameKey")
