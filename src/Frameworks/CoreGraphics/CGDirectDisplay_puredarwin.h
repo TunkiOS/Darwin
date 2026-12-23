@@ -14,6 +14,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 COREGRAPHICS_EXPORT void CGDirectDisplaySetMainDisplayBounds(CGRect bounds);
 
@@ -56,5 +57,7 @@ struct CGDirectDisplayPointerProvider {
 };
 
 COREGRAPHICS_EXPORT void CGDirectDisplaySetPointerProvider(const struct CGDirectDisplayPointerProvider *provider);
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* CGDirectDisplay_puredarwin_h */
