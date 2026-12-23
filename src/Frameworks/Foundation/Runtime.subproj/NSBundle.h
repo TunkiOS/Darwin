@@ -11,8 +11,9 @@
 
 #import <Foundation/NSObject.h>
 #import <Foundation/NSObjCRuntime.h>
+#import <Foundation/NSArray.h>
 
-@class NSArray, NSDictionary, NSString, NSURL, NSError;
+@class NSDictionary, NSString, NSURL, NSError;
 
 NS_ASSUME_NONNULL_BEGIN
 
