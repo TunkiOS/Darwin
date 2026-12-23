@@ -40,10 +40,9 @@ typedef NS_ENUM(NSInteger, NSTimeZoneNameStyle) {
 + (NSTimeZone *)timeZoneForSecondsFromGMT:(NSInteger)seconds;
 + (NSTimeZone *)timeZoneWithAbbreviation:(NSString *)abbreviation;
 
-+ (NSArray *)knownTimeZoneNames;
-+ (NSDictionary *)abbreviationDictionary;
-+ (void)setAbbreviationDictionary:(NSDictionary *)dictionary;
-+ (NSString *)timeZoneDataVersion;
+@property (class, readonly, copy) NSArray<NSString *> *knownTimeZoneNames;
+@property (class, copy) NSDictionary<NSString *, NSString *> *abbreviationDictionary;
+@property (class, readonly, copy) NSString *timeZoneDataVersion;
 
 - (nullable instancetype)initWithName:(NSString *)name;
 - (nullable instancetype)initWithName:(NSString *)name data:(NSData *)data;
