@@ -39,3 +39,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #endif
 
 #endif // __cplusplus
+
+// Swift sees the classes marked with this as isolated to the main actor
+#ifndef NS_SWIFT_UI_ACTOR
+#if defined(__has_attribute) && __has_attribute(swift_attr)
+#define NS_SWIFT_UI_ACTOR __attribute__((swift_attr("@UIActor")))
+#else
+#define NS_SWIFT_UI_ACTOR
+#endif
+#endif
