@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 #import <CoreGraphics/CoreGraphicsExport.h>
 #import <CoreGraphics/CGGeometry.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 /* CGAffineTransform itself comes from CoreFoundation's CFCGTypes.h, as on
  * Darwin; only the operations on it live here. */
@@ -31,3 +32,5 @@ COREGRAPHICS_EXPORT CGAffineTransform CGAffineTransformTranslate(CGAffineTransfo
 COREGRAPHICS_EXPORT CGPoint CGPointApplyAffineTransform(CGPoint point, CGAffineTransform xform);
 COREGRAPHICS_EXPORT CGSize CGSizeApplyAffineTransform(CGSize size, CGAffineTransform xform);
 COREGRAPHICS_EXPORT CGRect CGRectApplyAffineTransform(CGRect rect, CGAffineTransform xform);
+
+CF_IMPLICIT_BRIDGING_DISABLED
