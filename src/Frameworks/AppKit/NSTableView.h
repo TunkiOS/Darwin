@@ -51,12 +51,11 @@ enum {
     NSTableViewSolidHorizontalGridLineMask
 };
 
-enum {
+typedef NS_ENUM(NSInteger, NSTableViewSelectionHighlightStyle) {
     NSTableViewSelectionHighlightStyleNone = -1,
     NSTableViewSelectionHighlightStyleRegular = 0,
     NSTableViewSelectionHighlightStyleSourceList = 1,
 };
-typedef NSInteger NSTableViewSelectionHighlightStyle;
 
 typedef enum {
     NSTableViewDropOn,
