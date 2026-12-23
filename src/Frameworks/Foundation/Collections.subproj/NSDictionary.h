@@ -72,7 +72,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithCapacity:(NSUInteger)capacity;
 
 - (void)setObject:(id)object forKey:(id)key;
-- (void)setObject:(id)object forKeyedSubscript:(id)key;
+// nil removes the key, so Swift sees the subscript settable
+- (void)setObject:(nullable id)object forKeyedSubscript:(id)key;
 - (void)removeObjectForKey:(id)key;
 - (void)addEntriesFromDictionary:(NSDictionary *)dictionary;
 - (void)removeAllObjects;
