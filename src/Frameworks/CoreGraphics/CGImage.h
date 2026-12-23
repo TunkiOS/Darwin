@@ -10,6 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <CoreGraphics/CGColorSpace.h>
 #import <CoreGraphics/CGDataProvider.h>
 #import <CoreGraphics/CGGeometry.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef CF_ENUM(uint32_t, CGImageAlphaInfo) {
     kCGImageAlphaNone,
@@ -77,6 +78,8 @@ COREGRAPHICS_EXPORT CGColorRenderingIntent CGImageGetRenderingIntent(CGImageRef 
 
 COREGRAPHICS_EXPORT bool CGImageIsMask(CGImageRef self);
 COREGRAPHICS_EXPORT CGImageAlphaInfo CGImageGetAlphaInfo(CGImageRef self);
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 typedef enum CGImageByteOrderInfo {
     kCGImageByteOrderMask     = 0x7000,
