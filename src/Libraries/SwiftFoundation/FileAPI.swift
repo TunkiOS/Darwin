@@ -92,6 +92,14 @@ extension StringProtocol {
 		return nil
 	}
 
+	// String.CompareOptions is the Essentials type here and its result Essentials' ComparisonResult, as macOS code
+	// expects of a comparison without a typed context: the Objective-C spelling below answers the rest
+	public func compare<T: StringProtocol>(_ aString: T, options mask: String.CompareOptions = [], range: Range<String.Index>? = nil, locale: Locale? = nil) -> ComparisonResult {
+		let result = compare(aString, options: NSString.CompareOptions(rawValue: UInt(mask.rawValue)), range: range, locale: locale) as NSComparisonResult
+		return ComparisonResult(rawValue: result.rawValue) ?? .orderedSame
+	}
+
+	@_disfavoredOverload
 	public func compare<T: StringProtocol>(_ aString: T, options mask: NSString.CompareOptions = [], range: Range<String.Index>? = nil, locale: Locale? = nil) -> NSComparisonResult {
 		let s = String(self)
 		let ns = s as NSString
