@@ -17,7 +17,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 // cocoa's NSEventType numbers (NSUInteger-sized, as Xcode-built apps read them), masks are 1 << type in 64 bits
-typedef NSUInteger NSEventType;
 enum {
     NSLeftMouseDown = 1,
     NSLeftMouseUp = 2,
@@ -36,32 +35,19 @@ enum {
     NSApplicationDefined = 15,
     NSPeriodic = 16,
     NSCursorUpdate = 17,
-    NSEventTypeRotate = 18,
-    NSEventTypeBeginGesture = 19,
-    NSEventTypeEndGesture = 20,
     NSScrollWheel = 22,
     NSTabletPoint = 23,
     NSTabletProximity = 24,
     NSOtherMouseDown = 25,
     NSOtherMouseUp = 26,
     NSOtherMouseDragged = 27,
-    NSEventTypeGesture = 29,
-    NSEventTypeMagnify = 30,
-    NSEventTypeSwipe = 31,
-    NSEventTypeSmartMagnify = 32,
-    NSEventTypeQuickLook = 33,
-    NSEventTypePressure = 34,
-    NSEventTypeDirectTouch = 37,
-    NSEventTypeChangeMode = 38,
     // types of Cocotron's own, past every Cocoa type
     NSPlatformSpecific = 60,
     NSPlatformSpecificDisplayEvent = 61,
     NSAppKitSystem = 62
 };
 
-typedef unsigned long long NSEventMask;
-
-enum : NSEventMask {
+enum : unsigned long long {
     NSLeftMouseDownMask = 1ULL << NSLeftMouseDown,
     NSLeftMouseUpMask = 1ULL << NSLeftMouseUp,
     NSRightMouseDownMask = 1ULL << NSRightMouseDown,
@@ -90,7 +76,7 @@ enum : NSEventMask {
     NSPlatformSpecificDisplayMask = 1ULL << NSPlatformSpecificDisplayEvent,
 };
 
-enum : NSEventMask {
+typedef NS_OPTIONS(unsigned long long, NSEventMask) {
     NSEventMaskLeftMouseDown = NSLeftMouseDownMask,
     NSEventMaskLeftMouseUp = NSLeftMouseUpMask,
     NSEventMaskRightMouseDown = NSRightMouseDownMask,
@@ -127,7 +113,7 @@ enum {
     NSDeviceIndependentModifierFlagsMask = 0xffff0000UL
 };
 
-enum {
+typedef NS_ENUM(NSUInteger, NSEventType) {
     NSEventTypeLeftMouseDown = NSLeftMouseDown,
     NSEventTypeLeftMouseUp = NSLeftMouseUp,
     NSEventTypeRightMouseDown = NSRightMouseDown,
@@ -150,12 +136,22 @@ enum {
     NSEventTypePeriodic = NSPeriodic,
     NSEventTypeCursorUpdate = NSCursorUpdate,
     NSEventTypeTabletPoint = NSTabletPoint,
-    NSEventTypeTabletProximity = NSTabletProximity
+    NSEventTypeTabletProximity = NSTabletProximity,
+    NSEventTypeRotate = 18,
+    NSEventTypeBeginGesture = 19,
+    NSEventTypeEndGesture = 20,
+    NSEventTypeGesture = 29,
+    NSEventTypeMagnify = 30,
+    NSEventTypeSwipe = 31,
+    NSEventTypeSmartMagnify = 32,
+    NSEventTypeQuickLook = 33,
+    NSEventTypePressure = 34,
+    NSEventTypeDirectTouch = 37,
+    NSEventTypeChangeMode = 38
 };
 
-typedef NSUInteger NSEventModifierFlags;
 
-enum {
+typedef NS_OPTIONS(NSUInteger, NSEventModifierFlags) {
     NSEventModifierFlagCapsLock = NSAlphaShiftKeyMask,
     NSEventModifierFlagShift = NSShiftKeyMask,
     NSEventModifierFlagControl = NSControlKeyMask,
