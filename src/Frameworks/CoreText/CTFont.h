@@ -20,9 +20,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #if defined(__OBJC__) && defined(CORETEXT_INSIDE_BUILD)
 @class KTFont;
 typedef KTFont *CTFontRef;
+#elif defined(__swift__)
+// Swift sees an NSFont as a CTFont, as on macOS: an NSFont stands for the font it wraps. C and Objective-C keep the
+// plain pointer, which CoreText's sources cast to and from KTFont
+typedef const struct CF_BRIDGED_TYPE(NSFont) __CTFont *CTFontRef;
 #else
 typedef const struct __CTFont *CTFontRef;
 #endif
+
+CF_IMPLICIT_BRIDGING_ENABLED
 
 CORETEXT_EXPORT CFTypeID CTFontGetTypeID(void);
 
@@ -256,5 +262,7 @@ CORETEXT_EXPORT uint32_t CTFontGetPlatformFont(CTFontRef font, CTFontDescriptorR
 CORETEXT_EXPORT CGFontRef CTFontCopyGraphicsFont(CTFontRef font, CTFontDescriptorRef *attributes);
 CORETEXT_EXPORT CFArrayRef CTFontCopyAvailableTables(CTFontRef font, CTFontTableOptions options);
 CORETEXT_EXPORT CFDataRef CTFontCopyTable(CTFontRef font, CTFontTableTag table, CTFontTableOptions options);
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif
