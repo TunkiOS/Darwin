@@ -90,6 +90,7 @@
 #import <Foundation/NSXMLNode.h>
 #import <Foundation/NSXMLElement.h>
 #import <Foundation/NSXMLDocument.h>
+#import <Foundation/NSXMLParser.h>
 #import <Foundation/NSMapTable.h>
 #import <Foundation/NSCharacterSet.h>
 #import <Foundation/NSPathUtilities.h>
