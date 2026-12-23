@@ -130,8 +130,8 @@ APPKIT_EXPORT NSString *const NSViewFocusDidChangeNotification;
 + (NSMenu *)defaultMenu;
 + (NSFocusRingType)defaultFocusRingType;
 
-- (instancetype)initWithFrame:(NSRect)frame;
-- (nullable instancetype)initWithCoder:(NSCoder *)coder;
+- (instancetype)initWithFrame:(NSRect)frame NS_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 // whether the view is drawn over vibrancy, which this system does not do
 @property(readonly) BOOL allowsVibrancy;
@@ -196,12 +196,12 @@ APPKIT_EXPORT NSString *const NSViewFocusDidChangeNotification;
 - viewWithTag:(int)tag;
 - (nullable NSView *)hitTest:(NSPoint)point;
 
-- (NSPoint)convertPoint:(NSPoint)point fromView:(NSView *)viewOrNil;
-- (NSPoint)convertPoint:(NSPoint)point toView:(NSView *)viewOrNil;
-- (NSSize)convertSize:(NSSize)size fromView:(NSView *)viewOrNil;
-- (NSSize)convertSize:(NSSize)size toView:(NSView *)viewOrNil;
-- (NSRect)convertRect:(NSRect)rect fromView:(NSView *)viewOrNil;
-- (NSRect)convertRect:(NSRect)rect toView:(NSView *)viewOrNil;
+- (NSPoint)convertPoint:(NSPoint)point fromView:(nullable NSView *)viewOrNil;
+- (NSPoint)convertPoint:(NSPoint)point toView:(nullable NSView *)viewOrNil;
+- (NSSize)convertSize:(NSSize)size fromView:(nullable NSView *)viewOrNil;
+- (NSSize)convertSize:(NSSize)size toView:(nullable NSView *)viewOrNil;
+- (NSRect)convertRect:(NSRect)rect fromView:(nullable NSView *)viewOrNil;
+- (NSRect)convertRect:(NSRect)rect toView:(nullable NSView *)viewOrNil;
 - (NSRect)centerScanRect:(NSRect)rect;
 
 - (void)setFrame:(NSRect)frame;
@@ -319,6 +319,7 @@ APPKIT_EXPORT NSString *const NSViewFocusDidChangeNotification;
 - (NSPoint)convertPointFromBacking:(NSPoint)point;
 - (NSRect)convertRectToBacking:(NSRect)rect;
 - (NSRect)convertRectFromBacking:(NSRect)rect;
+- (void)viewDidChangeBackingProperties;
 - (CADisplayLink *)displayLinkWithTarget:(id)target selector:(SEL)selector;
 
 - (NSArray *)backgroundFilters;
