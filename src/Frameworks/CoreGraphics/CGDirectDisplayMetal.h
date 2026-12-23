@@ -7,5 +7,6 @@ CF_IMPLICIT_BRIDGING_ENABLED
 @protocol MTLDevice;
 COREGRAPHICS_EXPORT id<MTLDevice> CGDirectDisplayCopyCurrentMetalDevice(CGDirectDisplayID display);
 
-CF_IMPLICIT_BRIDGING_DISABLED
 #endif
+
+CF_IMPLICIT_BRIDGING_DISABLED
