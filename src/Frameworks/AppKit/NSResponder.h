@@ -16,6 +16,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 NS_ASSUME_NONNULL_BEGIN
 
 
+NS_SWIFT_UI_ACTOR
 @interface NSResponder : NSObject {
     id _nextResponder;
     NSUserActivity *_userActivity;
