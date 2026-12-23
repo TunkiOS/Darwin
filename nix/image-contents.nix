@@ -980,6 +980,35 @@ let
         rootUUID = sc7180RootUUID;
         imageFileName = "puredarwin-arm64-sc7180-wormdingler.img";
       };
+      # the same board with the Argon desktop, composited by the adreno onto the internal panel: the x13s's
+      # desktop packages, whose drivers are for any Adreno, without Wine and the Metal and Vulkan demos
+      sc7180DesktopBootArgs = "pdmsm=1 pddisp7180=1 pdmsmfb=1 hid-legacy-shim=1";
+      chromebookSc7180Desktop = pkgs.callPackage ./chromebook-sc7180.nix {
+        kc = kcArm64Sc7180DebugBuild;
+        inherit arm64CrossToolchain;
+        xnu-loader = xnu-loader.outPath;
+        rootUUID = sc7180RootUUID;
+        extraBootArgs = sc7180DesktopBootArgs;
+        name = "puredarwin-sc7180-wormdingler-desktop";
+      };
+      sc7180NeuswcEnv = pkgs.runCommand "puredarwin-sc7180-neuswc-env" { } ''
+        mkdir -p $out/etc
+        printf '%s\n' 'NEUSWC_ENV="ARGON_GFX=gles SWC_WAIT_HW_FB=30"' 'NEUSWC_LOG=/var/log/neuswc.log' > $out/etc/neuswc.env
+      '';
+      imageArm64Sc7180DesktopBuild = imageArm64Sc7180Build.override {
+        extraPackages = imageExtraPackagesArm64Configd
+          ++ lib.optional (sudoArm64Build != null) sudoArm64Build
+          ++ lib.filter (p: !(lib.elem (p.pname or p.name) [
+            "puredarwin-wine" "puredarwin-metal-pd" "puredarwin-metal-objc" "puredarwin-mps" "puredarwin-glfw"
+            "puredarwin-spirv-cross" "puredarwin-metalperformanceshaders" "puredarwin-swift-runtime" "puredarwin-swift-supplemental"
+            "puredarwin-swift-foundation" "puredarwin-swift-foundation-overlay" "puredarwin-swift-frameworks"
+            "puredarwin-app-frameworks" "puredarwin-framework-compat" "puredarwin-appinstall"
+          ])) argonDesktopSc8280xpArm64Packages
+          ++ lib.optional (a690GlArm64Bundle != null) a690GlArm64Bundle
+          ++ lib.optional (a690VkArm64Bundle != null) a690VkArm64Bundle
+          ++ [ chromebookSc7180.firmware chromebookSc7180.checkJob sc7180NeuswcEnv ];
+        imageFileName = "puredarwin-arm64-sc7180-wormdingler-desktop.img";
+      };
       imageExtraPackages = lib.attrValues imageExtraPackageSet;
       # image-store-minimal plus Nix and a toolchain, a PD guest that builds natively
       builderPackageSet = {
@@ -2792,6 +2821,11 @@ EOF
         mkdir -p $out
         ln -s ${imageArm64Sc7180Build}/* $out/
         ln -s ${chromebookSc7180Usb.kpart}/* $out/
+      '';
+      image-arm64-sc7180-wormdingler-desktop = pkgs.runCommand "puredarwin-sc7180-wormdingler-desktop" { } ''
+        mkdir -p $out
+        ln -s ${imageArm64Sc7180DesktopBuild}/* $out/
+        ln -s ${chromebookSc7180Desktop.kpart}/* $out/
       '';
       kc-arm64-t8010 = kcArm64T8010ReleaseBuild;
       kc-arm64-virt4k-debug = kcArm64Virt4kDebugBuild;

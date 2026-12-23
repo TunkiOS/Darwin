@@ -4,8 +4,10 @@
 // The firmware stops the display before the kernel but leaves the power domain, the display clocks
 // and the dsi pll and phy running at the panel's own rate. So this only powers the panel, sends its
 // start-up commands, points one dma pipe at a buffer, starts the timing engine and gives the kernel
-// text console the picture. Register values and their order are those recorded while the panel was
-// brought up on the same board.
+// text console the picture. With pdmsmfb=1 it is also the display a compositor flips on: the panel
+// is mounted on its side, so a flip turns the upright frame into one of two scanouts of its own,
+// and the console's picture stays as it was for the way back. Register values and their order are
+// those recorded while the panel was brought up on the same board.
 
 #include <linux/kernel.h>
 #include <linux/io.h>
@@ -13,13 +15,17 @@
 #include <linux/of.h>
 #include <linux/of_address.h>
 #include <linux/workqueue.h>
+#include <linux/completion.h>
+#include <linux/ktime.h>
 
 #include "pd_msm.h"
 #include "pd_msm_panel7180.h"
+#include "pd_msm_turn.h"
 
 extern int pdos_bootarg_int(const char *name, int def);
 // pd_msm_bootfb.cpp
 extern void pd_msm_sideways_console(void *base, uint32_t width, uint32_t height, uint32_t pitch);
+extern void pd_msm_panel_ready(void);
 
 #define WIDTH           1200
 #define HEIGHT          2000
@@ -27,9 +33,19 @@ extern void pd_msm_sideways_console(void *base, uint32_t width, uint32_t height,
 
 // The display takes 32-bit addresses, and the loader gives the kernel only the board's memory above
 // 4 GB, so no allocation can serve it. This memory below is in no reservation and nothing uses it
-// after the loader: the picture, then the page panel commands are read from
+// after the loader: the console's picture, the page panel commands are read from, and the two
+// scanouts flips alternate between
 #define PICTURE_PHYS    0xc0000000ull
 #define COMMAND_PHYS    0xc1000000ull
+#define FLIP_PHYS       0xc2000000ull
+#define FLIP_STRIDE     0x01000000ull
+
+// the upright frame a compositor draws, 64 byte rows as the gpu wants them
+#define FRAME_WIDTH     HEIGHT
+#define FRAME_HEIGHT    WIDTH
+#define FRAME_PITCH     (FRAME_WIDTH * 4)
+#define TURN_ROTATION   T_ROTATE_270
+#define BAND            16              // rows turned at once: 16 pixels fill a 64 byte write
 
 #define DISPCC_PHYS     0x0af00000ull
 #define DISPCC_GDSC     0x3000          // bit 31: powered
@@ -73,7 +89,10 @@ extern void pd_msm_sideways_console(void *base, uint32_t width, uint32_t height,
 
 // display controller blocks
 #define CTL             0x01000
+#define CTL_FLUSH       0x018
+#define FLUSH_PIPE      0x800
 #define PIPE            0x24000
+#define PIPE_ADDRESS    0x014
 #define MIXER           0x44000
 #define INTF            0x6a800
 #define INTF_FRAME      0x0ac
@@ -84,6 +103,17 @@ static u8 *sCmd;
 static struct work_struct sLight;
 static struct delayed_work sReport;
 static char sResult[96] = "not started";
+static struct completion sLit;          // light() has ended, well or not
+static bool sRunning;                   // and the panel shows a picture
+static u32 *sPixels;                    // the console's picture
+static u32 *sFlip[2];                   // the flip scanouts
+static struct pd_msm_bo *sFrame[2];     // the compositor's upright frames
+static unsigned sNext;                  // the flip scanout not on screen
+static struct pd_msm_bo *sTarget[2];    // the flip scanouts, for the gpu
+static struct pd_msm_bo *sCommands;     // what turns each frame into each scanout, 1 KB apart
+static u32 sLength;
+static u64 sFlips, sTurnNs;
+static unsigned sTurnedByCpu;
 
 static void
 pin(u32 which, int high)
@@ -355,7 +385,7 @@ scanout_start(u32 address)
 }
 
 static void
-light(struct work_struct *work)
+light_panel(void)
 {
     char *cc = (char *)ioremap(DISPCC_PHYS, 0x4000);
     if (cc == NULL)
@@ -375,7 +405,7 @@ light(struct work_struct *work)
     mdp = (char *)ioremap(MDP_PHYS, MDP_SIZE);
     dsi = (char *)ioremap(DSI_PHYS, 0x400);
     tlmm = (char *)ioremap(TLMM_PHYS, 0x810000);
-    u32 *pixels = (u32 *)ioremap_wc(PICTURE_PHYS, PITCH * HEIGHT);
+    u32 *pixels = sPixels = (u32 *)ioremap_wc(PICTURE_PHYS, PITCH * HEIGHT);
     sCmd = (u8 *)ioremap(COMMAND_PHYS, 4096);
     if (!mdp || !dsi || !tlmm || !pixels || !sCmd) {
         snprintf(sResult, sizeof(sResult), "no mapping: %d %d %d, %d %d", mdp != NULL, dsi != NULL,
@@ -395,6 +425,189 @@ light(struct work_struct *work)
     scanout_start((u32)PICTURE_PHYS);
     pd_msm_sideways_console(pixels, HEIGHT, WIDTH, PITCH);
     backlight();
+    sRunning = true;
+    pd_msm_panel_ready();
+}
+
+static void
+light(struct work_struct *work)
+{
+    light_panel();
+    complete_all(&sLit);
+}
+
+// waits until the controller has taken the last address, which it does at a vblank
+static int
+flip_taken(void)
+{
+    for (int i = 0; i < 200; i++) {
+        if (!(readl(mdp + CTL + CTL_FLUSH) & FLUSH_PIPE))
+            return 0;
+        usleep_range(250, 500);
+    }
+    return -ETIMEDOUT;
+}
+
+static int
+show(u64 address, u64 *sequence, u64 *ns)
+{
+    wmb();
+    writel((u32)address, mdp + PIPE + PIPE_ADDRESS);
+    writel(FLUSH_PIPE, mdp + CTL + CTL_FLUSH);
+    *sequence = readl(mdp + INTF + INTF_FRAME);
+    *ns = ktime_get_ns();
+    return 0;
+}
+
+// turns an upright frame a quarter: its pixel (X, Y) goes to pixel Y of line HEIGHT - 1 - X. The gpu
+// writes memory behind the cpu's caches, so each band's lines are dropped before they are read
+static void
+turn(u32 *to, const u32 *from)
+{
+    for (u32 band = 0; band < FRAME_HEIGHT; band += BAND) {
+        const u32 *rows = from + band * FRAME_WIDTH;
+        for (const char *p = (const char *)rows, *end = p + BAND * FRAME_PITCH; p < end; p += 64)
+            __asm__ volatile("dc civac, %0" : : "r"(p) : "memory");
+        __asm__ volatile("dsb sy" : : : "memory");
+        for (u32 x = 0; x < FRAME_WIDTH; x++) {
+            u64 *out = (u64 *)(to + (HEIGHT - 1 - x) * WIDTH + band);
+            const u32 *in = rows + x;
+            for (u32 i = 0; i < BAND; i += 2, in += 2 * FRAME_WIDTH)
+                *out++ = in[0] | (u64)in[FRAME_WIDTH] << 32;
+        }
+    }
+}
+
+#define TURN_AT(frame, target)  (((frame) * 2 + (target)) * 1024)
+#define TURN_STAMP              4096
+
+// the commands that turn either frame into either scanout. Without them the cpu does it
+static void
+turn_setup(struct pd_msm_dev *mdev)
+{
+    sLength = 0;
+    if (sCommands == NULL) {
+        struct pd_msm_bo *bo = pd_msm_bo_new(&mdev->drm, 2 * 4096, PD_MSM_BO_KERNEL);
+        if (IS_ERR(bo))
+            return;
+        sCommands = bo;
+    }
+    if (pd_msm_bo_iova(mdev, sCommands) != 0)
+        return;
+    for (unsigned i = 0; i < 2; i++) {
+        if (sTarget[i] == NULL) {
+            struct pd_msm_bo *bo = pd_msm_bo_wrap(&mdev->drm, FLIP_PHYS + i * FLIP_STRIDE,
+                round_up(PITCH * HEIGHT, 4096));
+            if (IS_ERR(bo))
+                return;
+            sTarget[i] = bo;
+        }
+        if (pd_msm_bo_iova(mdev, sTarget[i]) != 0 || pd_msm_bo_iova(mdev, sFrame[i]) != 0)
+            return;
+    }
+    u32 length = 0;
+    for (unsigned frame = 0; frame < 2; frame++)
+        for (unsigned target = 0; target < 2; target++)
+            length = turn_ib((u32 *)((char *)sCommands->cpu + TURN_AT(frame, target)),
+                sTarget[target]->iova, sFrame[frame]->iova, FRAME_WIDTH, FRAME_HEIGHT, TURN_ROTATION,
+                sCommands->iova + TURN_STAMP);
+    wmb();
+    sLength = length;
+}
+
+// the gpu's turn of a frame into the scanout not on screen, done when it returns 0
+static int
+turn_by_gpu(unsigned frame)
+{
+    struct pd_msm_dev *mdev = to_pd_msm(sFrame[frame]->base.dev);
+    struct pd_msm_bo *used[] = {sFrame[frame], sTarget[sNext], sCommands};
+    if (sLength == 0)
+        return -ENODEV;
+    u64 at = sCommands->iova + TURN_AT(frame, sNext);
+    u32 seqno;
+    int err = pd_msm_gpu_submit(mdev, NULL, &at, &sLength, 1, used, nitems(used), NULL, &seqno);
+    return err != 0 ? err : pd_msm_gpu_wait(mdev, seqno, 1000000000ll);
+}
+
+static int
+display_start(struct pd_msm_bo *const pair[2])
+{
+    // the panel takes about a second to come up, on another thread
+    if (wait_for_completion_timeout(&sLit, 20 * HZ) == 0 || !sRunning) {
+        printf("pd disp7180: no panel to flip on: %s\n", sResult);
+        return -ENODEV;
+    }
+    for (unsigned i = 0; i < 2; i++) {
+        if (pair[i]->nchunks != 1 || pair[i]->base.size < (size_t)FRAME_PITCH * FRAME_HEIGHT)
+            return -EINVAL;
+        if (sFlip[i] == NULL)
+            sFlip[i] = (u32 *)ioremap_wc(FLIP_PHYS + i * FLIP_STRIDE, PITCH * HEIGHT);
+        if (sFlip[i] == NULL)
+            return -ENOMEM;
+        sFrame[i] = pair[i];
+    }
+    turn_setup(to_pd_msm(pair[0]->base.dev));
+    printf("pd disp7180: flipping %ux%u frames, turned by the %s\n", FRAME_WIDTH, FRAME_HEIGHT,
+        sLength != 0 ? "gpu" : "cpu");
+    return 0;
+}
+
+// slot 2 is the console's picture, as for the other displays
+static int
+display_flip(unsigned slot, uint64_t *sequence, uint64_t *ns)
+{
+    u64 seq, when;
+    int err = flip_taken();
+    if (err != 0)
+        return err;
+    if (slot > 1) {
+        err = show(PICTURE_PHYS, &seq, &when);
+        pd_msm_sideways_console(sPixels, HEIGHT, WIDTH, PITCH);
+    } else {
+        u64 before = ktime_get_ns();
+        if (turn_by_gpu(slot) != 0) {
+            sTurnedByCpu++;
+            turn(sFlip[sNext], sFrame[slot]->chunks[0].alloc);
+        }
+        sTurnNs += ktime_get_ns() - before;
+        if (++sFlips % 1000 == 0 || sFlips == 10) {
+            u64 n = sFlips == 10 ? 10 : 1000;
+            printf("pd disp7180: %llu flips, %llu us to turn a frame, %u turned by the cpu\n",
+                (unsigned long long)sFlips, (unsigned long long)(sTurnNs / n / 1000), sTurnedByCpu);
+            sTurnNs = 0;
+        }
+        err = show(FLIP_PHYS + sNext * FLIP_STRIDE, &seq, &when);
+        sNext ^= 1;
+    }
+    *sequence = seq;
+    *ns = when;
+    return err;
+}
+
+static int
+display_stop(void)
+{
+    u64 seq, ns;
+    int err = display_flip(2, &seq, &ns);
+    return err != 0 ? err : flip_taken();
+}
+
+static const struct pd_msm_display_device sDisplay = {
+    .board_compatible = "google,wormdingler",
+    .controller_compatible = "qcom,sc7180-mdss",
+    .width = FRAME_WIDTH, .height = FRAME_HEIGHT, .refresh = 60,
+    .start = display_start,
+    .stop = display_stop,
+    .flip = display_flip,
+};
+
+const struct pd_msm_display_device *
+pd_msm_disp7180_display(void)
+{
+    if (!pdos_bootarg_int("pddisp7180", 0) ||
+        of_find_compatible_node(NULL, NULL, "boe,tv110c9m-ll3") == NULL)
+        return NULL;
+    return &sDisplay;
 }
 
 // late enough to stay in the console ring a Chromebook keeps across a reset
@@ -421,9 +634,9 @@ report(struct work_struct *work)
 void
 pd_msm_disp7180_start(void)
 {
-    if (!pdos_bootarg_int("pddisp7180", 0) ||
-        of_find_compatible_node(NULL, NULL, "boe,tv110c9m-ll3") == NULL)
+    if (pd_msm_disp7180_display() == NULL)
         return;
+    init_completion(&sLit);
     INIT_WORK(&sLight, light);
     schedule_work(&sLight);
     INIT_DELAYED_WORK(&sReport, report);

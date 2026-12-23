@@ -267,6 +267,8 @@ void pd_msm_gpucc7180_register(void);
 void __iomem *pd_msm_gpucc7180_window(int which);
 // pd_msm_disp7180.c: lights sc7180's internal panel, under pddisp7180=1
 void pd_msm_disp7180_start(void);
+// the panel as a display to flip on, NULL without it
+const struct pd_msm_display_device *pd_msm_disp7180_display(void);
 
 // pd_msm_gpu.c: flight staging from the pdmsmstage boot-arg, 0 runs everything
 int pd_msm_stage(void);
