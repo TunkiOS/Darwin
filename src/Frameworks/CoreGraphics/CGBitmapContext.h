@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 #import <CoreGraphics/CGContext.h>
 #import <CoreGraphics/CGImage.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef void (*CGBitmapContextReleaseDataCallback)(void *userInfo, void *data);
 
@@ -25,3 +26,5 @@ COREGRAPHICS_EXPORT CGBitmapInfo CGBitmapContextGetBitmapInfo(CGContextRef self)
 COREGRAPHICS_EXPORT size_t CGBitmapContextGetBitsPerPixel(CGContextRef self);
 COREGRAPHICS_EXPORT CGImageAlphaInfo CGBitmapContextGetAlphaInfo(CGContextRef self);
 COREGRAPHICS_EXPORT CGImageRef CGBitmapContextCreateImage(CGContextRef self);
+
+CF_IMPLICIT_BRIDGING_DISABLED
