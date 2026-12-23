@@ -110,3 +110,8 @@ Tags:
   SwiftName: XMLElement
 - Name: NSXMLDocument
   SwiftName: XMLDocument
+Globals:
+- Name: NSDefaultRunLoopMode
+  SwiftName: RunLoop.Mode.default
+- Name: NSRunLoopCommonModes
+  SwiftName: RunLoop.Mode.common
