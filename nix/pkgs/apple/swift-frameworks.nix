@@ -178,6 +178,9 @@ stdenv.mkDerivation {
     ln -s A $m/Versions/Current
     ln -s Versions/Current/ModelCatalog $m/ModelCatalog
     ln -s ${mesa}/usr/include $dev/usr/include
+    # OpenGL re-exports libGL and libGLU by their /usr/lib paths, which a package's sysroot hasn't: the linker finds
+    # them by name on its library path, which has this folder's copy
+    ln -s ${mesa}/usr/lib/libGL.1.dylib ${glu}/usr/lib/libGLU.1.dylib $dev/usr/lib/swift/
     cp -a $W/stage/AppKit.swiftmodule $W/stage/QuartzCore.swiftmodule $W/stage/CoreGraphics.swiftmodule $W/stage/CoreData.swiftmodule $W/stage/UniformTypeIdentifiers.swiftmodule $W/stage/WebKit.swiftmodule $W/stage/Cocoa.swiftmodule $W/stage/DeveloperToolsSupport.swiftmodule $dev/usr/lib/swift/
     runHook postInstall
   '';
