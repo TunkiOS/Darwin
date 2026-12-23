@@ -13,14 +13,16 @@ typedef const struct __CTTextTab *CTTextTabRef;
 CORETEXT_EXPORT CFTypeID CTParagraphStyleGetTypeID(void);
 CORETEXT_EXPORT CFTypeID CTTextTabGetTypeID(void);
 
-typedef uint8_t CTTextAlignment;
-enum {
+typedef CF_ENUM(uint8_t, CTTextAlignment) {
     kCTTextAlignmentLeft = 0,
     kCTTextAlignmentRight = 1,
     kCTTextAlignmentCenter = 2,
     kCTTextAlignmentJustified = 3,
-    kCTTextAlignmentNatural = 4,
+    kCTTextAlignmentNatural = 4
+};
 
+// the older names, apart so Swift names the alignments by what follows kCTTextAlignment
+enum {
     kCTLeftTextAlignment = kCTTextAlignmentLeft,
     kCTRightTextAlignment = kCTTextAlignmentRight,
     kCTCenterTextAlignment = kCTTextAlignmentCenter,
@@ -28,8 +30,7 @@ enum {
     kCTNaturalTextAlignment = kCTTextAlignmentNatural
 };
 
-typedef uint8_t CTLineBreakMode;
-enum {
+typedef CF_ENUM(uint8_t, CTLineBreakMode) {
     kCTLineBreakByWordWrapping = 0,
     kCTLineBreakByCharWrapping = 1,
     kCTLineBreakByClipping = 2,
@@ -38,8 +39,7 @@ enum {
     kCTLineBreakByTruncatingMiddle = 5
 };
 
-typedef int8_t CTWritingDirection;
-enum {
+typedef CF_ENUM(int8_t, CTWritingDirection) {
     kCTWritingDirectionNatural = -1,
     kCTWritingDirectionLeftToRight = 0,
     kCTWritingDirectionRightToLeft = 1
