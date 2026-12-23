@@ -90,6 +90,37 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 	return self;
 }
 
+// the file, directory or link at a file URL, its contents read at once when asked
+- (instancetype) initWithURL: (NSURL*) url options: (NSFileWrapperReadingOptions) options error: (NSError**) error
+{
+	NSString* path = [url isFileURL] ? [url path] : nil;
+	self = path ? [self initWithPath: path] : nil;
+	if (self == nil) {
+		if (error) {
+			NSDictionary* info = url ? [NSDictionary dictionaryWithObject: url forKey: NSURLErrorKey] : nil;
+			*error = [NSError errorWithDomain: NSCocoaErrorDomain code: NSFileReadNoSuchFileError userInfo: info];
+		}
+		return nil;
+	}
+	if ((options & NSFileWrapperReadingImmediate) && [self isRegularFile]) {
+		[self regularFileContents];
+	}
+	return self;
+}
+
+// writes it to a file URL; the original contents are only a hint, so they're not used
+- (BOOL) writeToURL: (NSURL*) url options: (NSFileWrapperWritingOptions) options originalContentsURL: (NSURL*) originalContentsURL error: (NSError**) error
+{
+	BOOL written = [url isFileURL] && [self writeToFile: [url path]
+	                                         atomically: (options & NSFileWrapperWritingAtomic) != 0
+	                                    updateFilenames: (options & NSFileWrapperWritingWithNameUpdating) != 0];
+	if (!written && error) {
+		NSDictionary* info = url ? [NSDictionary dictionaryWithObject: url forKey: NSURLErrorKey] : nil;
+		*error = [NSError errorWithDomain: NSCocoaErrorDomain code: NSFileWriteUnknownError userInfo: info];
+	}
+	return written;
+}
+
 - (NSData*) regularFileContents
 {
 	[NSException raise: NSInternalInconsistencyException format: @"Try to access regular file content of something not regular file."];
