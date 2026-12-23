@@ -18,7 +18,7 @@ typedef enum {
     NSSegmentSwitchTrackingMomentary
 } NSSegmentSwitchTracking;
 
-enum {
+typedef NS_ENUM(NSInteger, NSSegmentStyle) {
     NSSegmentStyleAutomatic = 0,
     NSSegmentStyleRounded = 1,
     NSSegmentStyleTexturedRounded = 2,
@@ -28,7 +28,6 @@ enum {
     NSSegmentStyleSmallSquare = 6,
     NSSegmentStyleSeparated = 8,
 };
-typedef NSInteger NSSegmentStyle;
 
 @interface NSSegmentedControl : NSControl
 
