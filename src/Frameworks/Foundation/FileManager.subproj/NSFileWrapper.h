@@ -8,6 +8,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 #import <Foundation/Foundation.h>
 
+// how a file wrapper reads what's at a URL: its contents at once, and not mapped into memory
+typedef NS_OPTIONS(NSUInteger, NSFileWrapperReadingOptions) {
+    NSFileWrapperReadingImmediate = 1 << 0,
+    NSFileWrapperReadingWithoutMapping = 1 << 1,
+};
+
+// how a file wrapper writes itself to a URL: through a temporary file, and taking the name it's written under
+typedef NS_OPTIONS(NSUInteger, NSFileWrapperWritingOptions) {
+    NSFileWrapperWritingAtomic = 1 << 0,
+    NSFileWrapperWritingWithNameUpdating = 1 << 1,
+};
 
 @interface NSFileWrapper : NSObject {
   @protected
@@ -27,6 +38,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 // Designated initializer. Inits new symbolic link type instances.
 
 - (id)initWithPath:(NSString *)path;
+- (instancetype)initWithURL:(NSURL *)url options:(NSFileWrapperReadingOptions)options error:(NSError **)error;
 // Designated initializer.
 
 - (NSDictionary *)fileWrappers;
@@ -54,6 +66,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - (BOOL)writeToFile:(NSString *)path
          atomically:(BOOL)atomicFlag
     updateFilenames:(BOOL)updateFilenamesFlag;
+
+- (BOOL)writeToURL:(NSURL *)url options:(NSFileWrapperWritingOptions)options originalContentsURL:(NSURL *)originalContentsURL error:(NSError **)error;
 
 - (BOOL)needsToBeUpdatedFromPath:(NSString *)path;
 - (BOOL)updateFromPath:(NSString *)path;
