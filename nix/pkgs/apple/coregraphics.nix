@@ -105,6 +105,8 @@ stdenv.mkDerivation {
     cp libCoreGraphicsObjC.dylib "$out/usr/lib/libCoreGraphicsObjC.dylib"
     ln -s "../../../../../../usr/lib/libCoreGraphicsObjC.dylib" "$frameworkDir/Versions/A/CoreGraphics"
     cp *.h "$frameworkDir/Versions/A/Headers/"
+    # the names Swift gives CoreGraphics' API, read by clang when Swift imports the module
+    cp CoreGraphics.apinotes "$frameworkDir/Versions/A/Headers/"
     cp Info.plist "$frameworkDir/Versions/A/Resources/"
 
     ln -s A "$frameworkDir/Versions/Current"
