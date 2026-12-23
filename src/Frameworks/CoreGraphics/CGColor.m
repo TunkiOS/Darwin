@@ -11,6 +11,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #import <Onyx2D/O2ColorSpace.h>
 #import <CoreFoundation/CFRuntime.h>
 #include <dispatch/dispatch.h>
+#include <math.h>
 
 CGColorRef CGColorRetain(CGColorRef self) {
    return O2ColorRetain(self);
@@ -131,4 +132,115 @@ CGColorRef CGColorGetConstantColor(CFStringRef name) {
    if(CFEqual(name,kCGColorClear))
     return clear;
    return NULL;
+}
+
+// how a space's components relate to light: in proportion, through the sRGB curve, or through a 2.2 power
+typedef enum { PDTransferLinear, PDTransferSRGB, PDTransferGamma22 } PDTransfer;
+
+static BOOL pdNameHas(CFStringRef name,CFStringRef part) {
+   return name!=NULL && CFStringFind(name,part,0).location!=kCFNotFound;
+}
+
+static PDTransfer pdTransferOf(CGColorSpaceRef space) {
+   CFStringRef name=CGColorSpaceGetName(space);
+
+   if(pdNameHas(name,CFSTR("Linear")))
+      return PDTransferLinear;
+   if(name!=NULL && (CFEqual(name,kCGColorSpaceGenericGray) || CFEqual(name,kCGColorSpaceGenericGrayGamma2_2) || CFEqual(name,kCGColorSpaceAdobeRGB1998)))
+      return PDTransferGamma22;
+   // the device spaces and the other named ones draw as sRGB here
+   return PDTransferSRGB;
+}
+
+// extended spaces keep values outside 0 to 1, mirroring the curve for negative ones
+static double pdDecode(PDTransfer transfer,double v) {
+   double a=fabs(v),result;
+
+   switch(transfer){
+      case PDTransferLinear: return v;
+      case PDTransferGamma22: result=pow(a,2.2); break;
+      default: result=(a<=0.04045) ? a/12.92 : pow((a+0.055)/1.055,2.4); break;
+   }
+   return copysign(result,v);
+}
+
+static double pdEncode(PDTransfer transfer,double v) {
+   double a=fabs(v),result;
+
+   switch(transfer){
+      case PDTransferLinear: return v;
+      case PDTransferGamma22: result=pow(a,1/2.2); break;
+      default: result=(a<=0.0031308) ? a*12.92 : 1.055*pow(a,1/2.4)-0.055; break;
+   }
+   return copysign(result,v);
+}
+
+CGColorRef CGColorCreateCopyByMatchingToColorSpace(CGColorSpaceRef space,CGColorRenderingIntent intent,CGColorRef color,CFDictionaryRef options) {
+   if(space==NULL || color==NULL)
+      return NULL;
+
+   CGColorSpaceRef from=CGColorGetColorSpace(color);
+   if(from==space)
+      return CGColorCreateCopy(color);
+
+   CGColorSpaceModel fromModel=CGColorSpaceGetModel(from),toModel=CGColorSpaceGetModel(space);
+   const CGFloat *in=CGColorGetComponents(color);
+   if(in==NULL)
+      return NULL;
+
+   // the color as light in red, green and blue, from the components as the source space encodes them
+   PDTransfer fromTransfer=pdTransferOf(from),toTransfer=pdTransferOf(space);
+   double rgb[3],alpha;
+   switch(fromModel){
+      case kCGColorSpaceModelMonochrome:
+         rgb[0]=rgb[1]=rgb[2]=pdDecode(fromTransfer,in[0]);
+         alpha=in[1];
+         break;
+      case kCGColorSpaceModelRGB:
+         for(int i=0;i<3;i++)
+            rgb[i]=pdDecode(fromTransfer,in[i]);
+         alpha=in[3];
+         break;
+      case kCGColorSpaceModelCMYK:
+         for(int i=0;i<3;i++)
+            rgb[i]=pdDecode(fromTransfer,(1-in[i])*(1-in[3]));
+         alpha=in[4];
+         break;
+      default:
+         return NULL;
+   }
+
+   BOOL extended=pdNameHas(CGColorSpaceGetName(space),CFSTR("Extended"));
+   CGFloat out[5];
+   size_t count;
+   switch(toModel){
+      case kCGColorSpaceModelMonochrome:
+         // luminance with sRGB's primaries
+         out[0]=pdEncode(toTransfer,0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2]);
+         count=1;
+         break;
+      case kCGColorSpaceModelRGB:
+         for(int i=0;i<3;i++)
+            out[i]=pdEncode(toTransfer,rgb[i]);
+         count=3;
+         break;
+      case kCGColorSpaceModelCMYK: {
+         double r=pdEncode(toTransfer,rgb[0]),g=pdEncode(toTransfer,rgb[1]),b=pdEncode(toTransfer,rgb[2]);
+         r=fmin(fmax(r,0),1); g=fmin(fmax(g,0),1); b=fmin(fmax(b,0),1);
+         double k=1-fmax(r,fmax(g,b));
+         out[0]=(k<1) ? (1-r-k)/(1-k) : 0;
+         out[1]=(k<1) ? (1-g-k)/(1-k) : 0;
+         out[2]=(k<1) ? (1-b-k)/(1-k) : 0;
+         out[3]=k;
+         count=4;
+         break;
+      }
+      default:
+         return NULL;
+   }
+   if(!extended)
+      for(size_t i=0;i<count;i++)
+         out[i]=fmin(fmax(out[i],0),1);
+   out[count]=alpha;
+   return CGColorCreate(space,out);
 }
