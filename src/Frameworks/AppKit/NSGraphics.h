@@ -84,11 +84,10 @@ typedef enum NSDisplayGamut : NSInteger {
     NSDisplayGamutP3 = 2,
 } NSDisplayGamut;
 
-enum {
+typedef NS_ENUM(NSUInteger, NSAnimationEffect) {
     NSAnimationEffectDisappearingItemDefault = 0,
     NSAnimationEffectPoof = 10,
 };
-typedef NSUInteger NSAnimationEffect;
 
 APPKIT_EXPORT const float NSBlack;
 APPKIT_EXPORT const float NSDarkGray;
