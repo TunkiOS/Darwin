@@ -27,6 +27,7 @@
 /* CGPoint and friends; without this the SDK's MacTypes.h "Point" is the only
  * thing in scope and every geometry signature here fails to parse. */
 #import <CoreGraphics/CGGeometry.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 #define CGEventMaskBit(eventType) eventType
 #define kCGAnyInputEventType (~(CGEventType)0)
@@ -314,4 +315,6 @@ COREGRAPHICS_EXPORT CFTimeInterval CGEventSourceGetLocalEventsSuppressionInterva
 COREGRAPHICS_EXPORT void CGEventSourceSetLocalEventsSuppressionInterval(CGEventSourceRef source, CFTimeInterval seconds);
 COREGRAPHICS_EXPORT double CGEventSourceGetPixelsPerLine(CGEventSourceRef source);
 COREGRAPHICS_EXPORT void CGEventSourceSetPixelsPerLine(CGEventSourceRef source, double pixelsPerLine);
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
