@@ -81,7 +81,7 @@ typedef enum {
 
 typedef NSUInteger NSControlTint;
 
-enum {
+typedef NS_ENUM(NSInteger, NSBackgroundStyle) {
     NSBackgroundStyleLight = 0,
     NSBackgroundStyleDark = 1,
     NSBackgroundStyleRaised = 2,
@@ -89,7 +89,6 @@ enum {
     NSBackgroundStyleNormal = NSBackgroundStyleLight,
     NSBackgroundStyleEmphasized = NSBackgroundStyleDark,
 };
-typedef NSInteger NSBackgroundStyle;
 
 enum {
     NSCellHitNone = 0x00,
