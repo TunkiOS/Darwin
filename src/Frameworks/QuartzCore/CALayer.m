@@ -788,7 +788,13 @@ static id lockedRead(id *slot) {
 -(void)addAnimation:(CAAnimation *)animation forKey:(NSString *)key {
    if(_context==nil)
     return;
-    
+
+   // the layer runs a copy, and one with no duration or timing of its own takes the transaction's
+   animation=[[animation copy] autorelease];
+   if([animation duration]==0)
+    [animation setDuration:[CATransaction animationDuration]];
+   if([animation timingFunction]==nil)
+    [animation setTimingFunction:[CATransaction animationTimingFunction]];
    [_animations setObject:animation forKey:key];
    [_context startTimerIfNeeded];
 }
