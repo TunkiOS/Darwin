@@ -1,4 +1,4 @@
-// CGExtras.m - CoreGraphics calls Chromium makes beyond the drawing core: color matching, glyph runs at positions,
+// CGExtras.m - CoreGraphics calls Chromium makes beyond the drawing core: glyph runs at positions,
 // display queries and the private window-server connection calls, which PD's window server does not offer
 // Copyright (c) 2026 The PureDarwin Project, SPDX-License-Identifier: MPL-2.0 OR BSD-2-Clause
 
@@ -47,23 +47,6 @@ CGColorSpaceRef CGColorSpaceCreateWithICCData(CFTypeRef data)
         return CGColorSpaceCreateDeviceGray();
     if (memcmp(p + 16, "CMYK", 4) == 0)
         return CGColorSpaceCreateDeviceCMYK();
-    return NULL;
-}
-
-// components carry over unchanged, gray widens to RGB, anything else can not be matched
-CGColorRef CGColorCreateCopyByMatchingToColorSpace(CGColorSpaceRef space, CGColorRenderingIntent intent, CGColorRef color,
-                                                   CFDictionaryRef options)
-{
-    if (space == NULL || color == NULL)
-        return NULL;
-    size_t from = CGColorGetNumberOfComponents(color), to = CGColorSpaceGetNumberOfComponents(space) + 1;
-    const CGFloat *c = CGColorGetComponents(color);
-    if (from == to)
-        return CGColorCreate(space, c);
-    if (from == 2 && to == 4) {
-        CGFloat rgba[4] = { c[0], c[0], c[0], c[1] };
-        return CGColorCreate(space, rgba);
-    }
     return NULL;
 }
 
