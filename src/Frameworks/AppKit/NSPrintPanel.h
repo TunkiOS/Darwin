@@ -4,7 +4,7 @@
 
 @class NSMutableDictionary;
 
-enum {
+typedef NS_OPTIONS(NSInteger, NSPrintPanelOptions) {
 
     NSPrintPanelShowsCopies = 1 << 0,
     NSPrintPanelShowsPageRange = 1 << 1,
@@ -16,7 +16,6 @@ enum {
     NSPrintPanelShowsPreview = 1 << 17
 };
 
-typedef NSInteger NSPrintPanelOptions;
 
 @interface NSPrintPanel : NSObject {
     NSMutableDictionary *_attributes;
