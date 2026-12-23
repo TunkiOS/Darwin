@@ -174,6 +174,7 @@ APPKIT_EXPORT NSString *const NSWindowDidEndLiveResizeNotification;
 - (NSSize)windowWillResize:(NSWindow *)sender toSize:(NSSize)frameSize;
 @end
 
+NS_SWIFT_UI_ACTOR
 @interface NSWindow : NSResponder {
     int _number;
     //CGLContextObj _cglContext;
