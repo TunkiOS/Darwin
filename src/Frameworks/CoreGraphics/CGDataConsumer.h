@@ -9,6 +9,7 @@
 #import <CoreGraphics/CoreGraphicsExport.h>
 #import <CoreFoundation/CFData.h>
 #import <CoreFoundation/CFURL.h>
+CF_IMPLICIT_BRIDGING_ENABLED
 
 typedef struct O2DataConsumer *CGDataConsumerRef;
 
@@ -26,3 +27,5 @@ COREGRAPHICS_EXPORT CGDataConsumerRef CGDataConsumerCreate(void *info, const CGD
 COREGRAPHICS_EXPORT CGDataConsumerRef CGDataConsumerCreateWithURL(CFURLRef url);
 
 COREGRAPHICS_EXPORT void CGDataConsumerRelease(CGDataConsumerRef self);
+
+CF_IMPLICIT_BRIDGING_DISABLED
