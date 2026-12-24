@@ -39,6 +39,11 @@ Classes:
   SwiftName: DateFormatter
 - Name: NSFileWrapper
   SwiftName: FileWrapper
+- Name: NSItemProvider
+  Methods:
+  - Selector: 'hasItemConformingToTypeIdentifier:'
+    MethodKind: Instance
+    SwiftName: 'hasItemConformingToTypeIdentifier(_:)'
 - Name: NSNumberFormatter
   SwiftName: NumberFormatter
 - Name: NSFormatter
@@ -127,3 +132,14 @@ Globals:
   SwiftName: RunLoop.Mode.default
 - Name: NSRunLoopCommonModes
   SwiftName: RunLoop.Mode.common
+Enumerators:
+- Name: NSDateFormatterNoStyle
+  SwiftName: none
+- Name: NSDateFormatterShortStyle
+  SwiftName: short
+- Name: NSDateFormatterMediumStyle
+  SwiftName: medium
+- Name: NSDateFormatterLongStyle
+  SwiftName: long
+- Name: NSDateFormatterFullStyle
+  SwiftName: full
