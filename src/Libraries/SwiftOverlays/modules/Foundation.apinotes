@@ -37,6 +37,16 @@ Classes:
   SwiftName: Timer
 - Name: NSDateFormatter
   SwiftName: DateFormatter
+  Properties:
+  - Name: locale
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: timeZone
+    PropertyKind: Instance
+    SwiftPrivate: true
+  - Name: calendar
+    PropertyKind: Instance
+    SwiftPrivate: true
 - Name: NSFileWrapper
   SwiftName: FileWrapper
 - Name: NSItemProvider
