@@ -3,10 +3,18 @@
 
 #import <Foundation/NSObject.h>
 #import <Foundation/NSString.h>
+#import <Foundation/NSURL.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class NSItemProvider, NSError, NSData, NSArray, NSDictionary, NSProgress;
+
+// who may load a representation; this system has no teams, groups or sandboxing, so every one is loadable by all
+typedef NS_ENUM(NSInteger, NSItemProviderRepresentationVisibility) {
+    NSItemProviderRepresentationVisibilityAll = 0,
+    NSItemProviderRepresentationVisibilityGroup = 2,
+    NSItemProviderRepresentationVisibilityOwnProcess = 3,
+};
 
 @protocol NSItemProviderWriting <NSObject>
 @property(class, readonly, copy) NSArray<NSString *> *writableTypeIdentifiersForItemProvider;
@@ -23,12 +31,15 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)init;
 - (instancetype)initWithObject:(id<NSItemProviderWriting>)object;
 - (instancetype)initWithItem:(nullable id)item typeIdentifier:(nullable NSString *)typeIdentifier;
+// a file's provider, or nil when the URL is no file there is
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)fileURL;
 
 @property(readonly, copy) NSArray<NSString *> *registeredTypeIdentifiers;
 @property(nullable, copy) NSString *suggestedName;
 
 - (BOOL)hasItemConformingToTypeIdentifier:(NSString *)typeIdentifier;
 - (void)registerItemForTypeIdentifier:(NSString *)typeIdentifier loadHandler:(void (^)(void (^completionHandler)(id _Nullable item, NSError * _Nullable error), Class expectedValueClass, NSDictionary * _Null_unspecified options))loadHandler;
+- (void)registerDataRepresentationForTypeIdentifier:(NSString *)typeIdentifier visibility:(NSItemProviderRepresentationVisibility)visibility loadHandler:(NSProgress * _Nullable (^)(void (^completionHandler)(NSData * _Nullable data, NSError * _Nullable error)))loadHandler;
 - (void)loadItemForTypeIdentifier:(NSString *)typeIdentifier options:(nullable NSDictionary *)options completionHandler:(nullable void (^)(id _Nullable item, NSError * _Null_unspecified error))completionHandler;
 - (nullable NSProgress *)loadObjectOfClass:(Class<NSItemProviderReading>)aClass completionHandler:(void (^)(id<NSItemProviderReading> _Nullable object, NSError * _Nullable error))completionHandler;
 - (BOOL)canLoadObjectOfClass:(Class<NSItemProviderReading>)aClass;
@@ -36,6 +47,10 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface NSString (NSItemProviderWriting) <NSItemProviderWriting, NSItemProviderReading>
+@end
+
+// a URL as its string
+@interface NSURL (NSItemProviderWriting) <NSItemProviderWriting, NSItemProviderReading>
 @end
 
 NS_ASSUME_NONNULL_END
