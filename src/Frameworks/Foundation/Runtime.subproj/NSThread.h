@@ -46,7 +46,7 @@ typedef NS_ENUM(NSInteger, NSQualityOfService) {
 
 + (NSThread *)currentThread;
 + (NSThread *)mainThread;
-+ (BOOL)isMainThread;
+@property(class, readonly) BOOL isMainThread;
 + (BOOL)isMultiThreaded;
 + (NSArray *)callStackReturnAddresses;
 + (NSArray *)callStackSymbols;
@@ -54,7 +54,7 @@ typedef NS_ENUM(NSInteger, NSQualityOfService) {
                        toTarget:(id)target
                      withObject:(nullable id)object;
 
-- (BOOL)isMainThread;
+@property(readonly) BOOL isMainThread;
 - (NSMutableDictionary *)threadDictionary;
 
 - (instancetype)initWithTarget:(id)target selector:(SEL)selector object:(id)argument;
