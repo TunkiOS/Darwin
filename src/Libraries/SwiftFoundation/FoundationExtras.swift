@@ -50,6 +50,7 @@ extension Date {
 
 extension Calendar {
 	public var shortWeekdaySymbols: [String] { (self as NSCalendar).shortWeekdaySymbols as? [String] ?? [] }
+	public var veryShortWeekdaySymbols: [String] { (self as NSCalendar).veryShortWeekdaySymbols as? [String] ?? [] }
 	public var standaloneWeekdaySymbols: [String] { (self as NSCalendar).standaloneWeekdaySymbols as? [String] ?? [] }
 }
 
