@@ -445,9 +445,8 @@ extension Date {
 		func format(_ value: Date, template t: String) -> String {
 			if t.isEmpty { return "" }
 			let f = DateFormatter()
-			// by key, so this holds whether the formatter's properties are Foundation's or Swift's types
-			f.setValue(NSLocale(localeIdentifier: locale.identifier), forKey: "locale")
-			f.setValue(NSTimeZone(name: timeZone.identifier) ?? NSTimeZone(forSecondsFromGMT: timeZone.secondsFromGMT()), forKey: "timeZone")
+			f.locale = locale
+			f.timeZone = timeZone
 			f.dateFormat = DateFormatter.dateFormat(fromTemplate: t, options: 0, locale: NSLocale(localeIdentifier: locale.identifier))
 			return f.string(from: value)
 		}
