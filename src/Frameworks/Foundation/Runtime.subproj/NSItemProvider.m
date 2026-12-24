@@ -42,6 +42,25 @@
     return self;
 }
 
+- (instancetype)initWithContentsOfURL:(NSURL *)fileURL
+{
+    if (![fileURL isFileURL] || ![[NSFileManager defaultManager] fileExistsAtPath:[fileURL path]]) {
+        [self release];
+        return nil;
+    }
+    if ((self = [self initWithItem:fileURL typeIdentifier:@"public.file-url"])) {
+        NSURL *url = [[fileURL copy] autorelease];
+        [self registerDataRepresentationForTypeIdentifier:@"public.data" visibility:NSItemProviderRepresentationVisibilityAll loadHandler:^NSProgress *(void (^done)(NSData *, NSError *)) {
+            NSError *error = nil;
+            NSData *data = [NSData dataWithContentsOfURL:url options:0 error:&error];
+            done(data, data ? nil : error);
+            return nil;
+        }];
+        [self setSuggestedName:[[fileURL lastPathComponent] stringByDeletingPathExtension]];
+    }
+    return self;
+}
+
 - (void)dealloc
 {
     [_items release];
@@ -81,6 +100,14 @@
     if (![_items objectForKey:typeIdentifier])
         [_order addObject:typeIdentifier];
     [_items setObject:[[loadHandler copy] autorelease] forKey:typeIdentifier];
+}
+
+- (void)registerDataRepresentationForTypeIdentifier:(NSString *)typeIdentifier visibility:(NSItemProviderRepresentationVisibility)visibility loadHandler:(NSProgress * (^)(void (^)(NSData *, NSError *)))loadHandler
+{
+    NSProgress * (^load)(void (^)(NSData *, NSError *)) = [[loadHandler copy] autorelease];
+    [self registerItemForTypeIdentifier:typeIdentifier loadHandler:^(void (^done)(id, NSError *), Class cls, NSDictionary *options) {
+        load(^(NSData *data, NSError *error) { done(data, error); });
+    }];
 }
 
 - (void)loadItemForTypeIdentifier:(NSString *)typeIdentifier options:(NSDictionary *)options completionHandler:(void (^)(id, NSError *))completionHandler
@@ -142,6 +169,32 @@
 + (instancetype)objectWithItemProviderData:(NSData *)data typeIdentifier:(NSString *)typeIdentifier error:(NSError **)outError
 {
     return [[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] autorelease];
+}
+
+@end
+
+@implementation NSURL (NSItemProviderWriting)
+
++ (NSArray *)writableTypeIdentifiersForItemProvider
+{
+    return [NSArray arrayWithObjects:@"public.url", @"public.utf8-plain-text", nil];
+}
+
++ (NSArray *)readableTypeIdentifiersForItemProvider
+{
+    return [NSArray arrayWithObjects:@"public.url", @"public.file-url", nil];
+}
+
+- (NSProgress *)loadDataWithTypeIdentifier:(NSString *)typeIdentifier forItemProviderCompletionHandler:(void (^)(NSData *, NSError *))completionHandler
+{
+    completionHandler([[self absoluteString] dataUsingEncoding:NSUTF8StringEncoding], nil);
+    return nil;
+}
+
++ (instancetype)objectWithItemProviderData:(NSData *)data typeIdentifier:(NSString *)typeIdentifier error:(NSError **)outError
+{
+    NSString *string = [[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] autorelease];
+    return string ? [self URLWithString:string] : nil;
 }
 
 @end
