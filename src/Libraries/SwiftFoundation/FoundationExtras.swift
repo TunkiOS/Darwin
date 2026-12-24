@@ -48,6 +48,24 @@ extension Date {
 	}
 }
 
+// a date formatter's locale, time zone and calendar as Swift's values, as on macOS; nil sets the current one
+extension DateFormatter {
+	public var locale: Locale! {
+		get { Locale._unconditionallyBridgeFromObjectiveC(__locale) }
+		set { __locale = (newValue ?? .current)._bridgeToObjectiveC() }
+	}
+
+	public var timeZone: TimeZone! {
+		get { TimeZone._unconditionallyBridgeFromObjectiveC(__timeZone) }
+		set { __timeZone = (newValue ?? .current)._bridgeToObjectiveC() }
+	}
+
+	public var calendar: Calendar! {
+		get { Calendar._unconditionallyBridgeFromObjectiveC(__calendar) }
+		set { __calendar = (newValue ?? .current)._bridgeToObjectiveC() }
+	}
+}
+
 extension Calendar {
 	public var shortWeekdaySymbols: [String] { (self as NSCalendar).shortWeekdaySymbols as? [String] ?? [] }
 	public var veryShortWeekdaySymbols: [String] { (self as NSCalendar).veryShortWeekdaySymbols as? [String] ?? [] }
